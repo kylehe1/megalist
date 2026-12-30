@@ -52,3 +52,76 @@ input::placeholder {
   font-size: 21px;
   letter-spacing: -0.02em;
 }
+
+/* ---------- Page and header ---------- */
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 680px;
+  padding: 26px 34px 28px;
+  overflow: hidden;
+}
+
+/* The planet's canvas fills the page behind these two. Clicks and drags on their
+   empty parts go through to it, so each real control turns pointer events back on. */
+.header,
+.main {
+  position: relative;
+  pointer-events: none;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  outline: 0;
+}
+
+.switch-button {
+  pointer-events: auto;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* ---------- Chips ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--chip-color, var(--text));
+  background: var(--chip-color, var(--text));
+  color: var(--bg);
+}
