@@ -1,0 +1,484 @@
+/**
+ * planet-engine.js
+ * The dotted planet from the Mega List design. Plain canvas 2D, no dependencies.
+ *
+ * const planet = createPlanet(canvas, { onSelect });
+ * planet.setData({ items, query, status, selectedId });  // call whenever any of these change
+ * planet.focus(id);      // spin to a title. focus(null) goes back to idle spinning
+ * planet.land(id);       // play the "new title drops onto the planet" animation
+ * planet.setVisible(b);  // pause drawing while the list view is showing
+ * planet.destroy();
+ *
+ * item = { id, title, category, progress }
+ *   category: 'romance' | 'shonen' | 'movies' | 'story'
+ *   progress: 'in progress' | 'planned' | 'finished' | 'unreleased'
+ *
+ * onSelect(id | null) fires when a title dot (or empty space) is clicked.
+ */
+
+export const CATEGORY_COLORS = {
+  romance: '#FF7FAE',
+  shonen: '#FF9A3C',
+  movies: '#B196FF',
+  story: '#F5E36B',
+};
+
+const BG = '#04060E';
+const OCEAN = 4;
+const TAU = Math.PI * 2;
+
+// Each category is a continent: a center point on the sphere plus a size.
+const LANDS = [
+  { key: 'romance', hues: ['#FF7FAE', '#FF5C8A', '#FFB3D1'], center: [0.6, 0.3, 0.75], size: 1.08 },
+  { key: 'shonen', hues: ['#FF9A3C', '#FF6B3D', '#FFC46B'], center: [-0.8, 0.3, 0.4], size: 0.92 },
+  { key: 'movies', hues: ['#B196FF', '#8B6BFF', '#E3A8FF'], center: [-0.1, -0.85, 0.4], size: 0.72 },
+  { key: 'story', hues: ['#F5E36B', '#C9E85A', '#FFF3B0'], center: [0.3, 0.3, -0.9], size: 0.76 },
+].map((l) => {
+  const n = Math.hypot(...l.center);
+  return { ...l, center: l.center.map((v) => v / n) };
+});
+const OCEAN_HUES = ['#4C6FC4', '#3E5BA8', '#6C8FE0'];
+const SLOTS = 120; // title positions available on each continent
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+// Seeded random, so the planet looks identical on every load.
+function makeRandom(seed) {
+  let s = seed;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+function hash(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+function buildWorld(count) {
+  const rnd = makeRandom(7);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const coast = (x, y, z) =>
+    0.13 * Math.sin(5.1 * x + 2.3 * z) + 0.1 * Math.sin(7.7 * y - 4.1 * x + 1) +
+    0.07 * Math.sin(13 * z + 9 * y) + 0.04 * Math.sin(23 * x - 19 * z);
+
+  // Dots: evenly spread over a sphere, slightly jittered. Land keeps all of them, ocean keeps about 30%.
+  const dots = [];
+  const indexOf = new Array(count);
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (2 * (i + 0.5)) / count;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * golden;
+    const j = () => (rnd() - 0.5) * 0.022;
+    const p = [Math.cos(a) * r + j(), y + j(), Math.sin(a) * r + j()];
+    let land = OCEAN;
+    let nearest = 9;
+    LANDS.forEach((l, k) => {
+      const dot = p[0] * l.center[0] + p[1] * l.center[1] + p[2] * l.center[2];
+      const d = Math.acos(clamp(dot, -1, 1)) / l.size;
+      if (d < nearest) { nearest = d; land = k; }
+    });
+    const isLand = nearest + coast(...p) < 0.93;
+    if (!isLand && rnd() > 0.3) continue;
+    indexOf[i] = dots.length;
+    dots.push({ p, land: isLand ? land : OCEAN, d: nearest, height: isLand ? 1 + 0.035 * rnd() : 0.985, phase: rnd() * TAU, size: 0.65 + rnd() * 0.8 });
+  }
+
+  // Three shades per continent, in soft patches, so land is never one flat color.
+  const groups = [];
+  for (let k = 0; k <= OCEAN; k++) for (let v = 0; v < 3; v++) groups.push({ land: k, hue: (k === OCEAN ? OCEAN_HUES : LANDS[k].hues)[v], ids: [] });
+  dots.forEach((q, i) => {
+    const u = Math.sin(6 * q.p[0] + 4 * q.p[1]) + Math.sin(8 * q.p[2] - 5 * q.p[1]) + (rnd() - 0.5) * 1.6;
+    groups[q.land * 3 + (u > 0.75 ? 2 : u < -0.65 ? 1 : 0)].ids.push(i);
+  });
+
+  // Faint threads between neighbouring dots on the same continent.
+  const links = [];
+  for (let i = 0; i < count; i++) {
+    const a = indexOf[i];
+    if (a === undefined || dots[a].land === OCEAN || rnd() < 0.3) continue;
+    let best = -1;
+    let min = 0.07;
+    for (const step of [89, 144, 233, 377, 610]) {
+      const b = indexOf[i + step];
+      if (b === undefined || dots[b].land !== dots[a].land) continue;
+      const d = dist(dots[a].p, dots[b].p);
+      if (d < min) { min = d; best = b; }
+    }
+    if (best >= 0) links.push([a, best, dots[a].land]);
+  }
+
+  // Well spaced places where titles can sit.
+  const slots = LANDS.map((_, k) => {
+    const pool = dots.filter((q) => q.land === k && q.d < 0.8).map((q) => q.p);
+    const out = [];
+    for (let gap = 0.2; out.length < SLOTS && gap > 0.02; gap *= 0.82) {
+      for (const p of pool) {
+        if (out.length >= SLOTS) break;
+        if (rnd() < 0.4 && out.every((o) => dist(p, o) > gap)) out.push(p);
+      }
+    }
+    return out;
+  });
+
+  const ring = [];
+  for (let i = 0; i < 2600; i++) {
+    const r = rnd() < 0.62 ? 1.3 + 0.13 * rnd() : 1.47 + 0.07 * rnd();
+    const a = rnd() * TAU;
+    ring.push([Math.cos(a) * r, (rnd() - 0.5) * 0.012, Math.sin(a) * r, rnd()]);
+  }
+  const stars = Array.from({ length: 170 }, () => [rnd(), rnd(), rnd()]);
+  const sparks = Array.from({ length: 46 }, () => {
+    const a = Math.floor(rnd() * 4);
+    const b = rnd() < 0.6 ? a : Math.floor(rnd() * 4);
+    const pick = (list) => list[Math.floor(rnd() * list.length)];
+    return { from: pick(slots[a]), to: pick(slots[b]), land: a, offset: rnd(), speed: 0.05 + rnd() * 0.07 };
+  });
+  return { dots, groups, links, slots, ring, stars, sparks };
+}
+
+export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount = 25000 } = {}) {
+  const world = buildWorld(dotCount);
+  const { dots } = world;
+  const n = dots.length;
+  const X = new Float32Array(n);
+  const Y = new Float32Array(n);
+  const Z = new Float32Array(n);
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let data = { items: [], query: '', status: '', selectedId: null };
+  let places = new Map(); // id -> { zone, slot, p }
+  const landing = new Map(); // id -> start time
+  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0 };
+  let goal = null;
+  let drag = null;
+  let hoverId = null;
+  let hits = [];
+  let W = 0;
+  let H = 0;
+  let last = 0;
+  let raf = 0;
+  let visible = true;
+
+  const landOf = (item) => Math.max(0, LANDS.findIndex((l) => l.key === item.category));
+  const zoneOf = (item) => (item.progress === 'unreleased' ? 'ring' : item.category);
+
+  // A title keeps its spot between visits: the spot comes from its id, not from its place in the list.
+  function placeItems(items) {
+    const next = new Map();
+    const taken = {};
+    const use = (zone, slot) => (taken[zone] ||= new Set()).add(slot);
+    for (const item of items) {
+      const old = places.get(item.id);
+      if (old && old.zone === zoneOf(item)) { next.set(item.id, old); use(old.zone, old.slot); }
+    }
+    const fresh = items.filter((i) => !next.has(i.id)).sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
+    for (const item of fresh) {
+      const zone = zoneOf(item);
+      const list = zone === 'ring' ? null : world.slots[landOf(item)];
+      const size = list ? list.length : 24;
+      const start = hash(item.id) % size;
+      let slot = start;
+      const set = (taken[zone] ||= new Set());
+      for (let i = 0; i < size && set.has(slot); i++) slot = (start + i) % size;
+      use(zone, slot);
+      const a = (slot / size) * TAU;
+      const p = list ? list[slot].map((v) => v * 1.03) : [Math.cos(a) * 1.45, 0, Math.sin(a) * 1.45];
+      next.set(item.id, { zone, slot, p });
+    }
+    places = next;
+  }
+
+  const isLit = (item) => {
+    const q = data.query.trim().toLowerCase();
+    if (q) return item.title.toLowerCase().includes(q);
+    return data.status ? item.progress === data.status : true;
+  };
+
+  function draw(now) {
+    const cw = canvas.clientWidth;
+    const ch = canvas.clientHeight;
+    if (!visible || !cw || !ch) return;
+    W = cw;
+    H = ch;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const still = reduced.matches;
+    const t = now / 1000;
+    const dt = Math.min(0.05, t - (last || t));
+    last = t;
+    const tm = still ? 0 : t;
+    const ease = still ? 1 : 1 - Math.pow(0.02, dt);
+    const picky = !!(data.query.trim() || data.status);
+
+    // Camera: glide to the goal, or drift.
+    if (goal) {
+      cam.yaw += (goal.yaw - cam.yaw) * ease;
+      cam.pitch += (goal.pitch - cam.pitch) * ease;
+    } else if (!drag && !still) {
+      cam.yaw += dt * 0.09 * spin;
+      cam.pitch += (0.3 - cam.pitch) * ease * 0.15;
+    }
+    cam.dim += ((picky || data.selectedId != null ? 1 : 0) - cam.dim) * ease;
+    cam.focus += ((goal ? 1 : 0) - cam.focus) * ease;
+
+    const phone = W < 760;
+    const R = (phone ? Math.min(W * 0.31, 150) : Math.min(H * 0.37, W * 0.232)) * (1 + 0.12 * cam.focus);
+    const cx = phone ? W / 2 : W * 0.645;
+    const cy = phone ? 265 : H * 0.525;
+    const unit = Math.max(0.75, R / 330);
+
+    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+    const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+    const roll = -0.3 * (1 - 0.4 * cam.focus);
+    const cosR = Math.cos(roll), sinR = Math.sin(roll);
+    const project = (p, h) => {
+      const x = p[0] * cosY + p[2] * sinY;
+      const z0 = -p[0] * sinY + p[2] * cosY;
+      const y = p[1] * cosP - z0 * sinP;
+      const z = p[1] * sinP + z0 * cosP;
+      const k = h * R * (1 + 0.1 * z);
+      return [cx + (x * cosR + y * sinR) * k, cy - (y * cosR - x * sinR) * k, z];
+    };
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#8FA3D6';
+    for (const s of world.stars) {
+      ctx.globalAlpha = 0.15 + 0.4 * s[2];
+      ctx.fillRect(s[0] * W, s[1] * H, 1.3, 1.3);
+    }
+
+    // Overlapping dots add up to light, which gives the glowing edge.
+    ctx.globalCompositeOperation = 'lighter';
+    const selected = data.items.find((i) => i.id === data.selectedId);
+    const selectedLand = selected ? landOf(selected) : -1;
+    const glow = (land) => 1 - (land === selectedLand ? 0.1 : 0.42) * cam.dim;
+
+    for (let i = 0; i < n; i++) {
+      const q = dots[i];
+      const s = project(q.p, q.height + 0.012 * Math.sin(tm * 1.3 + q.phase));
+      X[i] = s[0]; Y[i] = s[1]; Z[i] = s[2];
+    }
+
+    ctx.lineWidth = 0.6;
+    for (let k = 0; k < LANDS.length; k++) {
+      for (const front of [false, true]) {
+        ctx.strokeStyle = LANDS[k].hues[0];
+        ctx.globalAlpha = (front ? 0.24 : 0.06) * glow(k);
+        ctx.beginPath();
+        for (const [a, b, land] of world.links) {
+          if (land === k && Z[a] > 0 === front) { ctx.moveTo(X[a], Y[a]); ctx.lineTo(X[b], Y[b]); }
+        }
+        ctx.stroke();
+      }
+    }
+
+    const alpha = [0.26, 0.7, 1]; // far side, edge, facing you
+    for (const g of world.groups) {
+      ctx.fillStyle = g.hue;
+      for (let band = 0; band < 3; band++) {
+        ctx.globalAlpha = alpha[band] * glow(g.land) * (g.land === OCEAN ? 0.75 : 1);
+        for (const i of g.ids) {
+          const z = Z[i];
+          if ((z < 0 ? 0 : z < 0.45 ? 1 : 2) !== band) continue;
+          const s = dots[i].size * unit * (band ? 1.95 : 1.3) * (0.82 + 0.18 * Math.sin(tm * 2.2 + dots[i].phase));
+          ctx.fillRect(X[i] - s / 2, Y[i] - s / 2, s, s);
+        }
+      }
+    }
+
+    const cosA = Math.cos(tm * 0.05), sinA = Math.sin(tm * 0.05);
+    ctx.fillStyle = '#C9D4F2';
+    for (const q of world.ring) {
+      const s = project([q[0] * cosA + q[2] * sinA, q[1], -q[0] * sinA + q[2] * cosA], 1);
+      const behind = s[2] < 0 && Math.hypot(s[0] - cx, s[1] - cy) < R;
+      ctx.globalAlpha = (behind ? 0.07 : 0.2 + 0.5 * q[3]) * (1 - 0.35 * cam.focus);
+      const size = unit * (0.8 + q[3]);
+      ctx.fillRect(s[0], s[1], size, size);
+    }
+
+    // Little comets that hop between titles.
+    for (const f of world.sparks) {
+      const u = (f.offset + tm * f.speed) % 1;
+      ctx.fillStyle = LANDS[f.land].hues[0];
+      for (let j = 0; j < 7; j++) {
+        const v = u - j * 0.012;
+        if (v < 0) continue;
+        const p = f.from.map((a, i) => a + (f.to[i] - a) * v);
+        const m = Math.hypot(...p) || 1;
+        const s = project(p.map((a) => a / m), 1.03 + 0.2 * Math.sin(Math.PI * v));
+        ctx.globalAlpha = (s[2] > 0 ? 0.9 : 0.15) * (1 - j / 7) * (1 - 0.55 * cam.dim);
+        const size = unit * (2.6 - j * 0.25);
+        ctx.fillRect(s[0] - size / 2, s[1] - size / 2, size, size);
+      }
+    }
+
+    // Titles.
+    ctx.globalCompositeOperation = 'source-over';
+    hits = [];
+    const tags = [];
+    for (const item of data.items) {
+      const place = places.get(item.id);
+      if (!place) continue;
+      let drop = 1;
+      if (landing.has(item.id)) {
+        drop = clamp((now - landing.get(item.id)) / 1300, 0, 1);
+        if (drop === 1) landing.delete(item.id);
+      }
+      const s = project(place.p, 1 + 1.4 * Math.pow(1 - (still ? 1 : drop), 3));
+      const onRing = place.zone === 'ring' && Math.hypot(s[0] - cx, s[1] - cy) > R;
+      const front = s[2] > -0.05 || onRing;
+      const lit = isLit(item);
+      const hot = item.id === data.selectedId || item.id === hoverId;
+      const strong = hot || (picky && lit);
+      const hue = LANDS[landOf(item)].hues[0];
+      if (front) hits.push([item.id, s[0], s[1]]);
+      const r = unit * (hot ? 6 : picky && lit ? 5 : 3.7);
+      const a = (front ? 1 : 0.16) * (lit || hot ? 1 : 0.3);
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.arc(s[0], s[1], r, 0, TAU);
+      if (item.progress === 'planned') {
+        ctx.fillStyle = BG;
+        ctx.fill();
+        ctx.strokeStyle = strong ? '#fff' : hue;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = item.progress === 'finished' && !strong ? hue : '#fff';
+        ctx.fill();
+        if (item.progress !== 'in progress') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); }
+      }
+      if (item.progress === 'in progress' && front) {
+        const wave = still ? 0.4 : (t * 0.6 + (hash(item.id) % 100) / 100) % 1;
+        ctx.globalAlpha = a * (1 - wave);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(s[0], s[1], r + 13 * wave * unit, 0, TAU);
+        ctx.stroke();
+      }
+      if (hot && (front || item.id === data.selectedId)) tags.push([item.title, s[0], s[1], r]);
+    }
+
+    // Continent names. They fade out while searching, filtering or looking at one title.
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    if (!phone) {
+      ctx.textAlign = 'center';
+      ctx.font = "500 17px Unbounded, 'Arial Black', sans-serif";
+      LANDS.forEach((l) => {
+        const s = project(l.center, 1.08);
+        const a = clamp((s[2] - 0.35) * 3, 0, 1) * (1 - cam.dim);
+        if (a < 0.02) return;
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = BG;
+        ctx.lineWidth = 6;
+        ctx.strokeText(l.key, s[0], s[1]);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(l.key, s[0], s[1]);
+      });
+    }
+
+    // Label on the hovered or selected title.
+    ctx.textAlign = 'left';
+    ctx.font = '600 17px Figtree, Arial, sans-serif';
+    for (const [title, x, y, r] of tags) {
+      const w = ctx.measureText(title).width;
+      const tx = x + 24 + w > W - 16 ? Math.max(12, x - 20 - w) : x + 20;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 6, 0, TAU);
+      ctx.stroke();
+      ctx.fillStyle = '#F1F4FC';
+      ctx.fillRect(tx - 8, y - 16, w + 16, 32);
+      ctx.fillStyle = BG;
+      ctx.fillText(title, tx, y + 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function dotAt(e) {
+    const r = canvas.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) * W) / r.width;
+    const my = ((e.clientY - r.top) * H) / r.height;
+    let found = null;
+    let min = e.pointerType === 'touch' ? 24 : 15;
+    for (const [id, x, y] of hits) {
+      const d = Math.hypot(x - mx, y - my);
+      if (d < min) { min = d; found = id; }
+    }
+    return found;
+  }
+  function onDown(e) {
+    drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false };
+  }
+  function onMove(e) {
+    if (drag) {
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 5) { drag.moved = true; goal = null; }
+      if (drag.moved) {
+        cam.yaw = drag.yaw + dx * 0.006;
+        cam.pitch = clamp(drag.pitch + dy * 0.005, -1.2, 1.2);
+      }
+      return;
+    }
+    hoverId = e.target === canvas ? dotAt(e) : null;
+    canvas.style.cursor = hoverId != null ? 'pointer' : 'grab';
+  }
+  function onUp(e) {
+    if (drag && !drag.moved) onSelect(dotAt(e));
+    drag = null;
+  }
+  function onCancel() { drag = null; }
+
+  canvas.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+
+  const loop = (now) => {
+    raf = requestAnimationFrame(loop);
+    if (!document.hidden) draw(now);
+  };
+  raf = requestAnimationFrame(loop);
+
+  return {
+    setData(next) {
+      data = { ...data, ...next };
+      if (next.items) placeItems(next.items);
+    },
+    focus(id) {
+      const place = id == null ? null : places.get(id);
+      if (!place) { goal = null; return; }
+      const p = place.p;
+      const onRing = place.zone === 'ring';
+      let yaw = Math.atan2(-p[0], p[2]);
+      yaw += Math.round((cam.yaw - yaw) / TAU) * TAU; // shortest way round
+      goal = {
+        yaw: yaw + (onRing ? 0.35 : 0),
+        pitch: onRing ? 0.34 : clamp(Math.atan2(p[1], Math.hypot(p[0], p[2])), -1.1, 1.1),
+      };
+    },
+    land(id) { landing.set(id, performance.now()); },
+    setVisible(v) { visible = v; hoverId = null; },
+    destroy() {
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    },
+  };
+}

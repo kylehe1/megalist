@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ListScreen from './list/ListScreen.jsx';
+import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
 
@@ -8,6 +9,7 @@ export default function App() {
   const { items, toast } = list;
   const [view, setView] = useState('planet'); // 'planet' | 'list'
   const onPlanet = view === 'planet';
+  const [selectedId, setSelectedId] = useState(null);
 
   const mainRef = useRef(null);
   const inputRef = useRef(null); // the search box or the add input, whichever is showing
@@ -34,6 +36,16 @@ export default function App() {
 
   return (
     <div className="page">
+      <PlanetCanvas
+        items={items}
+        query=""
+        status=""
+        selectedId={selectedId}
+        landing={null}
+        visible={onPlanet}
+        onSelect={setSelectedId}
+      />
+
       <header className="header">
         <h1 className="wordmark">mega list</h1>
         <button type="button" className="switch-button" onClick={() => setView(onPlanet ? 'list' : 'planet')}>
