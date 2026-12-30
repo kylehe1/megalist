@@ -24,12 +24,14 @@ export default function App() {
   const inputRef = useRef(null); // the search box or the add input, whichever is showing
 
   // After switching views, start at the top with the main input focused. Not on first load.
+  const skipInputFocus = useRef(false);
   const lastView = useRef(view);
   useEffect(() => {
     if (lastView.current === view) return;
     lastView.current = view;
     window.scrollTo(0, 0);
-    inputRef.current.focus({ preventScroll: true });
+    (skipInputFocus.current ? mainRef : inputRef).current.focus({ preventScroll: true });
+    skipInputFocus.current = false;
   }, [view]);
 
   // For clicks that make their own button disappear: keep keyboard focus nearby.
@@ -62,6 +64,7 @@ export default function App() {
     setQuery('');
     setStatus('');
     showLanding(id);
+    skipInputFocus.current = true; // a phone keyboard would cover the landing
     setView('planet');
     list.hideToast();
   }
