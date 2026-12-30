@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import ListScreen from './list/ListScreen.jsx';
+import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
+import PlanetScreen from './planet/PlanetScreen.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
 
@@ -9,7 +11,13 @@ export default function App() {
   const { items, toast } = list;
   const [view, setView] = useState('planet'); // 'planet' | 'list'
   const onPlanet = view === 'planet';
+
+  // What the planet is showing. Only one of query and status is ever set.
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
   const [selectedId, setSelectedId] = useState(null);
+  const [landing, setLanding] = useState(null); // { id } of a title to drop onto the planet
+  const selected = items.find((item) => item.id === selectedId); // undefined once it is removed
 
   const mainRef = useRef(null);
   const inputRef = useRef(null); // the search box or the add input, whichever is showing
@@ -20,10 +28,34 @@ export default function App() {
     if (lastView.current === view) return;
     lastView.current = view;
     window.scrollTo(0, 0);
-    inputRef.current?.focus({ preventScroll: true });
+    inputRef.current.focus({ preventScroll: true });
   }, [view]);
 
-  // These two make the clicked button disappear, so keep keyboard focus nearby.
+  function search(text) {
+    setQuery(text);
+    setStatus('');
+    const bestMatch = cleanTitle(text).length >= 2 ? listForPlanet(items, { query: text })[0] : null;
+    setSelectedId(bestMatch?.id ?? null);
+  }
+
+  function filter(progress) {
+    setStatus(progress);
+    setQuery('');
+    setSelectedId(null);
+  }
+
+  function showLanding(id) {
+    setSelectedId(id);
+    setLanding({ id });
+  }
+
+  // Adds the title I searched for and could not find.
+  function landSearch(category) {
+    showLanding(list.add({ title: query, category, progress: 'planned' }));
+    keepFocus();
+  }
+
+  // These make the clicked button disappear, so keep keyboard focus nearby.
   const keepFocus = () => mainRef.current.focus({ preventScroll: true });
   function remove(item) {
     list.remove(item);
@@ -36,12 +68,13 @@ export default function App() {
 
   return (
     <div className="page">
+      {/* Stays on the page behind the list view, so the planet comes back at the same angle. */}
       <PlanetCanvas
         items={items}
-        query=""
-        status=""
-        selectedId={selectedId}
-        landing={null}
+        query={cleanTitle(query)}
+        status={status}
+        selectedId={selected?.id ?? null}
+        landing={landing}
         visible={onPlanet}
         onSelect={setSelectedId}
       />
@@ -54,7 +87,20 @@ export default function App() {
       </header>
 
       <main className="main" ref={mainRef} tabIndex={-1}>
-        {!onPlanet && (
+        {onPlanet ? (
+          <PlanetScreen
+            items={items}
+            matches={listForPlanet(items, { query, status })}
+            query={query}
+            status={status}
+            selected={selected}
+            onSearch={search}
+            onFilter={filter}
+            onSelect={setSelectedId}
+            onLand={landSearch}
+            searchRef={inputRef}
+          />
+        ) : (
           <ListScreen
             items={items}
             justAddedId={list.justAddedId}

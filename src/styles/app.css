@@ -141,6 +141,128 @@ input::placeholder {
   color: var(--bg);
 }
 
+/* ---------- Panel beside the planet ---------- */
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 330px;
+  padding-top: clamp(28px, 9vh, 96px);
+}
+
+.panel button,
+.panel input,
+.title-list {
+  pointer-events: auto;
+}
+
+.panel-label {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 29px;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+}
+
+.search-input {
+  flex: none;
+  width: 100%;
+  height: 54px;
+  margin-top: 20px;
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  background: transparent;
+  font-size: 20px;
+  outline: 0;
+}
+
+/* The line gets 2px thicker, and the taller box keeps everything else in place. */
+.search-input:focus {
+  height: 56px;
+  margin-bottom: -2px;
+  border-bottom: 4px solid var(--focus);
+}
+
+.panel-filters {
+  margin-top: 16px;
+}
+
+.panel .chip {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+
+.panel-heading {
+  margin: 22px 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.title-list {
+  max-height: min(400px, 42vh);
+  margin: 0 -10px;
+  overflow-y: auto;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.title-row:hover {
+  background: var(--row-hover);
+}
+
+.title-row[aria-pressed='true'] {
+  background: var(--row-selected);
+}
+
+/* Drawn inside the row, because the scrolling list would cut it off. */
+.title-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.title-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.title-details {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.not-found {
+  margin: 4px 0 12px;
+  line-height: 1.4;
+}
+
+.land-button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 99px;
+  color: var(--bg);
+  font-weight: 600;
+}
+
 /* ---------- List view: add form ---------- */
 
 .list-screen {
