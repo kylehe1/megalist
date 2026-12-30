@@ -44,7 +44,9 @@ const LANDS = [
 });
 const OCEAN_HUES = ['#4C6FC4', '#3E5BA8', '#6C8FE0'];
 const REST_AFTER_DRAG = 2500; // milliseconds
-const SLOTS = 120; // title positions available on each continent
+const SLOTS = 120; // title positions on each continent
+const EXTRA_SLOTS = 60; // more positions, only used once the first ones are full
+const RING_SLOTS = 24; // and as many extra ones between them
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -150,6 +152,17 @@ function buildWorld(count) {
     const pick = (list) => list[Math.floor(rnd() * list.length)];
     return { from: pick(slots[a]), to: pick(slots[b]), land: a, offset: rnd(), speed: 0.05 + rnd() * 0.07 };
   });
+
+  // Extra places, each in the emptiest spot left. Added last, so everything above stays as it was.
+  slots.forEach((out, k) => {
+    const pool = dots.filter((q) => q.land === k && q.d < 0.8).map((q) => q.p);
+    const room = pool.map((p) => Math.min(...out.map((o) => dist(p, o))));
+    for (let i = 0; i < EXTRA_SLOTS; i++) {
+      const next = pool[room.indexOf(Math.max(...room))];
+      out.push(next);
+      pool.forEach((p, j) => { room[j] = Math.min(room[j], dist(p, next)); });
+    }
+  });
   return { dots, groups, links, slots, ring, stars, sparks };
 }
 
@@ -197,13 +210,16 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     for (const item of fresh) {
       const zone = zoneOf(item);
       const list = zone === 'ring' ? null : world.slots[landOf(item)];
-      const size = list ? list.length : 24;
+      const size = list ? SLOTS : RING_SLOTS;
+      const total = list ? list.length : RING_SLOTS * 2;
       const start = hash(item.id) % size;
       let slot = start;
       const set = (taken[zone] ||= new Set());
       for (let i = 0; i < size && set.has(slot); i++) slot = (start + i) % size;
+      while (set.has(slot) && slot < total) slot = Math.max(size, slot + 1);
+      if (slot === total) slot = start; // completely full, so this one shares a spot
       use(zone, slot);
-      const a = (slot / size) * TAU;
+      const a = ((slot < size ? slot : slot + 0.5) / size) * TAU;
       const p = list ? list[slot].map((v) => v * 1.03) : [Math.cos(a) * 1.45, 0, Math.sin(a) * 1.45];
       next.set(item.id, { zone, slot, p });
     }
