@@ -1,0 +1,25 @@
+:root {
+  --bg: #04060E;           /* page */
+  --panel: #0E1426;        /* add form, row hover in the list */
+  --row-hover: #141B30;    /* row hover on the planet screen */
+  --row-selected: #1B2440; /* selected or just-added row */
+  --line: #1B2338;         /* thin table lines */
+  --line-strong: #56658C;  /* chip borders, input underline, group header line */
+  --disabled: #26304B;     /* Add button when it cannot be used */
+  --scrollbar: #34405F;
+  --text: #F1F4FC;
+  --text-soft: #C6CFE6;
+  --text-muted: #A9B4D0;
+  --placeholder: #97A3C2;
+  --focus: #7FA6FF;        /* input underline when focused */
+  --warn: #FFD9A0;         /* duplicate message */
+
+  /* Named after the categories, so var(--${category}) works in components. */
+  --romance: #FF7FAE;
+  --shonen: #FF9A3C;
+  --movies: #B196FF;
+  --story: #F5E36B;
+
+  --font-body: Figtree, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: Unbounded, 'Arial Black', sans-serif;
+}
