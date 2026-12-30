@@ -8,7 +8,7 @@ const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 // The panel beside the planet: search, filters and the matching titles.
 // `matches` is already filtered and in order.
 export default function PlanetScreen({
-  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, searchRef,
+  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, onEdit, searchRef,
 }) {
   const listRef = useRef(null);
   const searching = query.trim() !== '';
@@ -62,7 +62,7 @@ export default function PlanetScreen({
         ))}
       </div>
 
-      <h2 className="panel-heading" role="status">{heading}</h2>
+      <h2 className="panel-heading"><span role="status">{heading}</span></h2>
 
       {notFound ? (
         <>
@@ -103,6 +103,8 @@ export default function PlanetScreen({
           })}
         </div>
       )}
+
+      {selected && <button type="button" className="edit-button" onClick={onEdit}>Edit this title</button>}
     </div>
   );
 }

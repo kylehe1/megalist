@@ -11,6 +11,7 @@ export default function App() {
   const { items, toast } = list;
   const [view, setView] = useState('planet'); // 'planet' | 'list'
   const onPlanet = view === 'planet';
+  const [editTitle, setEditTitle] = useState(''); // what the add input starts with
 
   // What the planet is showing. Only one of query and status is ever set.
   const [query, setQuery] = useState('');
@@ -31,6 +32,9 @@ export default function App() {
     inputRef.current.focus({ preventScroll: true });
   }, [view]);
 
+  // For clicks that make their own button disappear: keep keyboard focus nearby.
+  const keepFocus = () => mainRef.current.focus({ preventScroll: true });
+
   function search(text) {
     setQuery(text);
     setStatus('');
@@ -49,18 +53,30 @@ export default function App() {
     setLanding({ id });
   }
 
+  function openList(title) {
+    setEditTitle(title);
+    setView('list');
+  }
+
+  function seeOnPlanet(id) {
+    setQuery('');
+    setStatus('');
+    showLanding(id);
+    setView('planet');
+    list.hideToast();
+  }
+
   // Adds the title I searched for and could not find.
   function landSearch(category) {
     showLanding(list.add({ title: query, category, progress: 'planned' }));
     keepFocus();
   }
 
-  // These make the clicked button disappear, so keep keyboard focus nearby.
-  const keepFocus = () => mainRef.current.focus({ preventScroll: true });
   function remove(item) {
     list.remove(item);
     keepFocus();
   }
+
   function undo() {
     list.undo();
     keepFocus();
@@ -81,7 +97,7 @@ export default function App() {
 
       <header className="header">
         <h1 className="wordmark">mega list</h1>
-        <button type="button" className="switch-button" onClick={() => setView(onPlanet ? 'list' : 'planet')}>
+        <button type="button" className="switch-button" onClick={() => (onPlanet ? openList('') : setView('planet'))}>
           {onPlanet ? 'Add or edit' : 'Back to planet'}
         </button>
       </header>
@@ -98,11 +114,13 @@ export default function App() {
             onFilter={filter}
             onSelect={setSelectedId}
             onLand={landSearch}
+            onEdit={() => openList(selected.title)}
             searchRef={inputRef}
           />
         ) : (
           <ListScreen
             items={items}
+            editTitle={editTitle}
             justAddedId={list.justAddedId}
             onAdd={list.add}
             onUpdate={list.update}
@@ -115,7 +133,13 @@ export default function App() {
       {/* Always on the page, so screen readers announce what appears inside it. */}
       <div role="status">
         {toast && (
-          <Toast key={toast.key} message={toast.message} onUndo={toast.canUndo ? undo : null} onHide={list.hideToast} />
+          <Toast
+            key={toast.key}
+            message={toast.message}
+            onSee={toast.addedId && !onPlanet ? () => seeOnPlanet(toast.addedId) : null}
+            onUndo={toast.canUndo ? undo : null}
+            onHide={list.hideToast}
+          />
         )}
       </div>
     </div>

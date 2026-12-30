@@ -6,12 +6,15 @@ import Chip from '../ui/Chip.jsx';
 import AddForm from './AddForm.jsx';
 import AnimeTable from './AnimeTable.jsx';
 
-export default function ListScreen({ items, justAddedId, onAdd, onUpdate, onRemove, inputRef }) {
-  const [text, setText] = useState('');
+// `editTitle` fills the input when I come here from "Edit this title".
+export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpdate, onRemove, inputRef }) {
+  const [text, setText] = useState(editTitle);
   const [prefs, setPrefs] = useState(loadPrefs); // { groupBy, category, progress }
 
   const typing = cleanTitle(text) !== '';
-  const shown = searchTitles(items, text);
+  // Another title can contain the edited one (my hero academia: vigilantes), but only its own row should show.
+  const editing = typing && text === editTitle;
+  const shown = searchTitles(items, text).filter((item) => !editing || item.title === editTitle);
 
   function changePrefs(changes) {
     const next = { ...prefs, ...changes };

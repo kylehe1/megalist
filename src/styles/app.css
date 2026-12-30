@@ -249,6 +249,18 @@ input::placeholder {
   color: var(--text-soft);
 }
 
+.edit-button {
+  align-self: flex-start;
+  flex: none;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: transparent;
+  font-weight: 600;
+}
+
 .not-found {
   margin: 4px 0 12px;
   line-height: 1.4;
