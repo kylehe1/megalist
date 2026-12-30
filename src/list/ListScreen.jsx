@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from 'react';
+import { START_DATE } from '../constants.js';
+import { cleanTitle, findByTitle, groupItems, searchTitles } from '../list-logic.js';
+import { loadPrefs, savePrefs } from '../storage.js';
+import Chip from '../ui/Chip.jsx';
+import AddForm from './AddForm.jsx';
+import AnimeTable from './AnimeTable.jsx';
+
+export default function ListScreen({ items, justAddedId, onAdd, onUpdate, onRemove, inputRef }) {
+  const [text, setText] = useState('');
+  const [prefs, setPrefs] = useState(loadPrefs); // { groupBy, category, progress }
+
+  const typing = cleanTitle(text) !== '';
+  const shown = searchTitles(items, text);
+
+  function changePrefs(changes) {
+    const next = { ...prefs, ...changes };
+    setPrefs(next);
+    savePrefs(next);
+  }
+
+  // Changing a dropdown can move its row to another table, which drops keyboard focus.
+  // Remember the row and the control, then put focus back once the row is in its new place.
+  const focusAfterMove = useRef(null);
+  function update(item, changes) {
+    if (document.activeElement !== document.body) {
+      focusAfterMove.current = `${changes.category ? 'category' : 'progress'}-${item.id}`;
+    }
+    onUpdate(item, changes);
+  }
+  useEffect(() => {
+    if (focusAfterMove.current && document.activeElement === document.body) {
+      document.getElementById(focusAfterMove.current)?.focus({ preventScroll: true });
+    }
+    focusAfterMove.current = null;
+  }, [items]);
+
+  return (
+    <div className="list-screen">
+      <AddForm
+        text={text}
+        onText={setText}
+        duplicate={findByTitle(items, text)}
+        picks={prefs}
+        onPick={changePrefs}
+        onAdd={onAdd}
+        inputRef={inputRef}
+      />
+
+      <div className="toolbar">
+        <p className="toolbar-count">
+          {typing ? `${shown.length} matching` : `${items.length} anime since ${START_DATE}`}
+        </p>
+        <div className="chips" role="group" aria-label="Group the list by">
+          <span className="toolbar-label">Group by</span>
+          {['progress', 'category'].map((groupBy) => (
+            <Chip key={groupBy} on={prefs.groupBy === groupBy} onClick={() => changePrefs({ groupBy })}>
+              {groupBy}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      <div className="table-area">
+        {groupItems(shown, prefs.groupBy, justAddedId).map((group) => (
+          <AnimeTable
+            key={group.name}
+            name={group.name}
+            items={group.items}
+            justAddedId={justAddedId}
+            onUpdate={update}
+            onRemove={onRemove}
+          />
+        ))}
+        {typing && shown.length === 0 && (
+          <p className="no-rows">Not on your list yet. Pick a category and press Enter to add it.</p>
+        )}
+      </div>
+    </div>
+  );
+}
