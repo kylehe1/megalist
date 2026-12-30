@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { PROGRESS } from '../constants.js';
+import { CATEGORIES, PROGRESS } from '../constants.js';
 import { describeItem } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
 import Star from '../ui/Star.jsx';
@@ -9,7 +9,7 @@ const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 // The panel beside the planet: search, filters and the matching titles.
 // `matches` is already filtered and in order.
 export default function PlanetScreen({
-  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, onFavorite, onEdit, example, onStart, onExample, searchRef,
+  items, matches, query, status, category, selected, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onFavorite, onEdit, example, onStart, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const searching = query.trim() !== '';
@@ -20,15 +20,18 @@ export default function PlanetScreen({
   const empty = items.length === 0 && !searching;
   const notFound = searching && rows.length === 0;
 
-  let heading = `All ${items.length}`;
+  const inCategory = category ? items.filter((item) => item.category === category) : items; // what the filters count
+
+  let heading = ['All', category, inCategory.length].filter(Boolean).join(' ');
   if (outsideFilter) heading = 'Selected';
   else if (searching) heading = matches.length === 1 ? '1 match' : `${matches.length} matches`;
-  else if (status) heading = `All ${status}`;
+  else if (status === 'favorites') heading = ['All', category, status].filter(Boolean).join(' ');
+  else if (status) heading = ['All', status, category].filter(Boolean).join(' ');
 
   // New results start at the top.
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = 0;
-  }, [query, status]);
+  }, [query, status, category]);
 
   // Bring the selected row into view by scrolling only this list, never the page.
   useEffect(() => {
@@ -66,18 +69,29 @@ export default function PlanetScreen({
       {items.length > 0 && <div className="chips panel-filters" role="group" aria-label="Show by progress">
         {PROGRESS.map((name) => (
           <Chip key={name} on={status === name} onClick={() => onFilter(status === name ? '' : name)}>
-            {name} {items.filter((item) => item.progress === name).length}
+            {name} {inCategory.filter((item) => item.progress === name).length}
           </Chip>
         ))}
         {!example && (
           <Chip on={status === 'favorites'} onClick={() => onFilter(status === 'favorites' ? '' : 'favorites')}>
             <span className="visually-hidden">favorites</span>
-            <Star size={14} filled /> {items.filter((item) => item.favorite).length}
+            <Star size={14} filled /> {inCategory.filter((item) => item.favorite).length}
           </Chip>
         )}
       </div>}
 
-      {!empty && <h2 className="panel-heading"><span role="status">{heading}</span></h2>}
+      {!empty && (
+        <div className="panel-heading">
+          <h2><span role="status">{heading}</span></h2>
+          {/* The planet's continent names need a pointer. These do the same, and appear when reached by keyboard. */}
+          <div className="chips category-keys" role="group" aria-label="Show by category">
+            {CATEGORIES.map((name) => (
+              <Chip key={name} category={name} on={category === name} onClick={() => onCategory(name)}>{name}</Chip>
+            ))}
+          </div>
+          {category && <button type="button" onClick={onAllCategories}>Show all categories</button>}
+        </div>
+      )}
 
       {empty ? (
         <div className="welcome">
@@ -87,8 +101,10 @@ export default function PlanetScreen({
             <button type="button" className="edit-button" onClick={onExample}>See an example</button>
           </div>
         </div>
-      ) : status === 'favorites' && rows.length === 0 ? (
-        <p className="not-found">No favorites yet. Press the star next to a title to add one.</p>
+      ) : !searching && rows.length === 0 ? (
+        <p className="not-found">
+          {status === 'favorites' ? 'No favorites here yet. Press the star next to a title to add one.' : 'Nothing here yet.'}
+        </p>
       ) : notFound ? (
         <>
           <p className="not-found">Not on your planet yet. Where should it land?</p>

@@ -4,18 +4,23 @@ import { createPlanet } from './planet-engine.js';
 // Connects React to the planet engine. The engine draws and animates by itself,
 // so nothing here changes from frame to frame.
 // `landing` is a new { id } object each time a title should drop onto the planet.
-export default function PlanetCanvas({ items, query, status, selectedId, landing, visible, onSelect }) {
+export default function PlanetCanvas({ items, query, status, category, selectedId, landing, visible, onSelect, onCategory }) {
   const canvasRef = useRef(null);
   const planetRef = useRef(null);
 
   // The engine keeps the first function it is given, so it reads the latest one from here.
   const onSelectRef = useRef(onSelect);
+  const onCategoryRef = useRef(onCategory);
   useEffect(() => {
     onSelectRef.current = onSelect;
+    onCategoryRef.current = onCategory;
   });
 
   useEffect(() => {
-    const planet = createPlanet(canvasRef.current, { onSelect: (id) => onSelectRef.current(id) });
+    const planet = createPlanet(canvasRef.current, {
+      onSelect: (id) => onSelectRef.current(id),
+      onCategory: (name) => onCategoryRef.current(name),
+    });
     planetRef.current = planet;
     return () => planet.destroy();
   }, []);
@@ -26,8 +31,8 @@ export default function PlanetCanvas({ items, query, status, selectedId, landing
   }, [visible]);
 
   useEffect(() => {
-    planetRef.current.setData({ items, query, status, selectedId });
-  }, [items, query, status, selectedId]);
+    planetRef.current.setData({ items, query, status, category, selectedId });
+  }, [items, query, status, category, selectedId]);
 
   // A title's dot moves when its category changes or it goes on or off the ring,
   // so follow the selected title there too.
@@ -35,7 +40,7 @@ export default function PlanetCanvas({ items, query, status, selectedId, landing
   const place = selected && (selected.progress === 'unreleased' ? 'ring' : selected.category);
   useEffect(() => {
     planetRef.current.focus(selectedId);
-  }, [selectedId, place]);
+  }, [selectedId, place, category]);
 
   useEffect(() => {
     if (landing) planetRef.current.land(landing.id);

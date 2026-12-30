@@ -2,19 +2,22 @@
  * planet-engine.js
  * The dotted planet from the Mega List design. Plain canvas 2D, no dependencies.
  *
- * const planet = createPlanet(canvas, { onSelect });
- * planet.setData({ items, query, status, selectedId });  // call whenever any of these change
- * planet.focus(id);      // spin to a title. focus(null) goes back to idle spinning
+ * const planet = createPlanet(canvas, { onSelect, onCategory });
+ * planet.setData({ items, query, status, category, selectedId });  // call whenever any of these change
+ * planet.focus(id);      // spin to a title. focus(null) turns to the chosen category, or goes back to idle spinning
  * planet.land(id);       // play the "new title drops onto the planet" animation
  * planet.setVisible(b);  // pause drawing while the list view is showing
  * planet.destroy();
  *
  * item = { id, title, category, progress, favorite }
- *   status: '' for everything, a progress, or 'favorites'
  *   category: 'romance' | 'shonen' | 'movies' | 'story'
  *   progress: 'in progress' | 'planned' | 'finished' | 'unreleased'
  *   favorite: true draws a bigger, glowing star instead of a dot
  *
+ * status: '' for everything, a progress, or 'favorites'
+ * category: '' for the whole planet, or the only continent to light up
+ *
+ * onCategory(category) fires when a continent's name is clicked.
  * onSelect(id | null) fires when a title dot (or empty space) is clicked.
  */
 
@@ -149,7 +152,7 @@ function buildWorld(count) {
   return { dots, groups, links, slots, ring, stars, sparks };
 }
 
-export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount = 25000 } = {}) {
+export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {}, spin = 1, dotCount = 25000 } = {}) {
   const world = buildWorld(dotCount);
   const { dots } = world;
   const n = dots.length;
@@ -159,14 +162,17 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
   const ctx = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let data = { items: [], query: '', status: '', selectedId: null };
+  let data = { items: [], query: '', status: '', category: '', selectedId: null };
   let places = new Map(); // id -> { zone, slot, p }
   const landing = new Map(); // id -> start time
-  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0 };
+  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0, names: 1 };
+  const shade = [...LANDS, 'ocean'].map(() => 1); // how lit each continent is, and the ocean last
   let goal = null;
   let drag = null;
   let hoverId = null;
+  let hoverName = null;
   let hits = [];
+  let nameBoxes = []; // the clickable continent names on screen
   let W = 0;
   let H = 0;
   let last = 0;
@@ -205,6 +211,7 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
   const isLit = (item) => {
     const q = data.query.trim().toLowerCase();
     if (q) return item.title.toLowerCase().includes(q);
+    if (data.category && item.category !== data.category) return false;
     if (data.status === 'favorites') return Boolean(item.favorite);
     return data.status ? item.progress === data.status : true;
   };
@@ -232,10 +239,13 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
     if (goal) {
       cam.yaw += (goal.yaw - cam.yaw) * ease;
       cam.pitch += (goal.pitch - cam.pitch) * ease;
-    } else if (!drag && !still) {
+    } else if (!drag && !still && !data.category) {
       cam.yaw += dt * 0.09 * spin;
       cam.pitch += (0.3 - cam.pitch) * ease * 0.15;
     }
+    const pickedLand = LANDS.findIndex((l) => l.key === data.category);
+    shade.forEach((v, i) => { shade[i] += ((pickedLand < 0 || i === pickedLand ? 1 : 0.18) - v) * ease; });
+    cam.names += ((data.query.trim() || data.selectedId != null ? 0 : 1) - cam.names) * ease;
     cam.dim += ((picky || data.selectedId != null ? 1 : 0) - cam.dim) * ease;
     cam.focus += ((goal ? 1 : 0) - cam.focus) * ease;
 
@@ -273,7 +283,7 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
     ctx.globalCompositeOperation = 'lighter';
     const selected = data.items.find((i) => i.id === data.selectedId);
     const selectedLand = selected ? landOf(selected) : -1;
-    const glow = (land) => 1 - (land === selectedLand ? 0.1 : 0.42) * cam.dim;
+    const glow = (land) => shade[land] * (1 - (land === selectedLand || land === pickedLand ? 0.1 : 0.42) * cam.dim);
 
     for (let i = 0; i < n; i++) {
       const q = dots[i];
@@ -328,7 +338,7 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
         const p = f.from.map((a, i) => a + (f.to[i] - a) * v);
         const m = Math.hypot(...p) || 1;
         const s = project(p.map((a) => a / m), 1.03 + 0.2 * Math.sin(Math.PI * v));
-        ctx.globalAlpha = (s[2] > 0 ? 0.9 : 0.15) * (1 - j / 7) * (1 - 0.55 * cam.dim);
+        ctx.globalAlpha = (s[2] > 0 ? 0.9 : 0.15) * (1 - j / 7) * (1 - 0.55 * cam.dim) * shade[f.land];
         const size = unit * (2.6 - j * 0.25);
         ctx.fillRect(s[0] - size / 2, s[1] - size / 2, size, size);
       }
@@ -392,24 +402,28 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
       if (hot && (front || item.id === data.selectedId)) tags.push([item.title, s[0], s[1], r]);
     }
 
-    // Continent names. They fade out while searching, filtering or looking at one title.
+    // Continent names, which are buttons. They fade out while searching or looking at one title.
     ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    if (!phone) {
-      ctx.textAlign = 'center';
-      ctx.font = "500 17px Unbounded, 'Arial Black', sans-serif";
-      LANDS.forEach((l) => {
-        const s = project(l.center, 1.08);
-        const a = clamp((s[2] - 0.35) * 3, 0, 1) * (1 - cam.dim);
-        if (a < 0.02) return;
-        ctx.globalAlpha = a;
-        ctx.strokeStyle = BG;
-        ctx.lineWidth = 6;
-        ctx.strokeText(l.key, s[0], s[1]);
-        ctx.fillStyle = '#fff';
-        ctx.fillText(l.key, s[0], s[1]);
-      });
-    }
+    ctx.textAlign = 'center';
+    ctx.font = `500 ${phone ? 11 : 14}px Unbounded, 'Arial Black', sans-serif`;
+    nameBoxes = [];
+    LANDS.forEach((l, i) => {
+      const [x, y, z] = project(l.center, 1.08);
+      const a = clamp((z - 0.35) * 3, 0, 1) * cam.names;
+      if (a < 0.02) return;
+      const w = ctx.measureText(l.key).width + (phone ? 16 : 22);
+      const h = phone ? 24 : 30;
+      const on = i === pickedLand;
+      if (a > 0.4) nameBoxes.push([l.key, x, y, w, h]);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = on ? l.hues[0] : BG;
+      ctx.fillRect(x - w / 2, y - h / 2, w, h);
+      ctx.strokeStyle = l.key === hoverName ? '#fff' : l.hues[0];
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+      ctx.fillStyle = on ? BG : '#fff';
+      ctx.fillText(l.key, x, y + 1);
+    });
 
     // Label on the hovered or selected title.
     ctx.textAlign = 'left';
@@ -432,10 +446,18 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
     ctx.globalAlpha = 1;
   }
 
-  function dotAt(e) {
+  function pointAt(e) {
     const r = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - r.left) * W) / r.width;
-    const my = ((e.clientY - r.top) * H) / r.height;
+    return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height];
+  }
+  function nameAt(e) {
+    const [mx, my] = pointAt(e);
+    const extra = e.pointerType === 'touch' ? 8 : 0;
+    const box = nameBoxes.find(([, x, y, w, h]) => Math.abs(mx - x) <= w / 2 + extra && Math.abs(my - y) <= h / 2 + extra);
+    return box ? box[0] : null;
+  }
+  function dotAt(e) {
+    const [mx, my] = pointAt(e);
     let found = null;
     let min = e.pointerType === 'touch' ? 24 : 15;
     for (const [id, x, y] of hits) {
@@ -458,11 +480,16 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
       }
       return;
     }
-    hoverId = e.target === canvas ? dotAt(e) : null;
-    canvas.style.cursor = hoverId != null ? 'pointer' : 'grab';
+    hoverName = e.target === canvas ? nameAt(e) : null;
+    hoverId = e.target === canvas && !hoverName ? dotAt(e) : null;
+    canvas.style.cursor = hoverName || hoverId != null ? 'pointer' : 'grab';
   }
   function onUp(e) {
-    if (drag && !drag.moved) onSelect(dotAt(e));
+    if (drag && !drag.moved) {
+      const name = nameAt(e);
+      if (name) onCategory(name);
+      else onSelect(dotAt(e));
+    }
     drag = null;
   }
   function onCancel() { drag = null; }
@@ -484,7 +511,8 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
       if (next.items) placeItems(next.items);
     },
     focus(id) {
-      const place = id == null ? null : places.get(id);
+      const land = LANDS.find((l) => l.key === data.category);
+      const place = id != null ? places.get(id) : land && { zone: land.key, p: land.center };
       if (!place) { goal = null; return; }
       const p = place.p;
       const onRing = place.zone === 'ring';
@@ -496,7 +524,7 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
       };
     },
     land(id) { landing.set(id, performance.now()); },
-    setVisible(v) { visible = v; hoverId = null; },
+    setVisible(v) { visible = v; hoverId = null; hoverName = null; },
     destroy() {
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onDown);

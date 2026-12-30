@@ -63,6 +63,10 @@ describe('listForPlanet', () => {
   it('filters by progress, alphabetically', () => {
     const starred = items.map((item) => ({ ...item, favorite: ['love is war', 'blue box'].includes(item.title) }));
     expect(titles(listForPlanet(starred, { status: 'favorites' }))).toEqual(['blue box', 'love is war']);
+    expect(listForPlanet(items, { category: 'shonen' })).toHaveLength(20);
+    const both = listForPlanet(items, { category: 'shonen', status: 'planned' });
+    expect(both.length).toBeGreaterThan(0);
+    expect(both.every((item) => item.category === 'shonen' && item.progress === 'planned')).toBe(true);
     const list = titles(listForPlanet(items, { status: 'unreleased' }));
     expect(list).toEqual(['fall in love, you false angels', 'gokurakugai', 'kagurabachi', "momose akira's first love is a failure"]);
   });

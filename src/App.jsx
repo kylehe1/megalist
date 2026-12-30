@@ -16,9 +16,10 @@ export default function App() {
   const onPlanet = view === 'planet';
   const [editTitle, setEditTitle] = useState(''); // what the add input starts with
 
-  // What the planet is showing. Only one of query and status is ever set.
+  // What the planet is showing. A search clears the filters, and a filter clears the search.
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [category, setCategory] = useState(''); // the only continent lit up, or '' for all
   const [selectedId, setSelectedId] = useState(null);
   const [landing, setLanding] = useState(null); // { id } of a title to drop onto the planet
   const selected = items.find((item) => item.id === selectedId); // undefined once it is removed
@@ -43,12 +44,20 @@ export default function App() {
   function search(text) {
     setQuery(text);
     setStatus('');
+    setCategory('');
     const bestMatch = cleanTitle(text).length >= 2 ? listForPlanet(items, { query: text })[0] : null;
     setSelectedId(bestMatch?.id ?? null);
   }
 
   function filter(newStatus) {
     setStatus(newStatus);
+    setQuery('');
+    setSelectedId(null);
+  }
+
+  // Picking the same category again goes back to the whole planet.
+  function pickCategory(name) {
+    setCategory(name === category ? '' : name);
     setQuery('');
     setSelectedId(null);
   }
@@ -62,6 +71,7 @@ export default function App() {
     setExample(on);
     setQuery('');
     setStatus('');
+    setCategory('');
     setSelectedId(null);
   }
 
@@ -74,6 +84,7 @@ export default function App() {
   function seeOnPlanet(id) {
     setQuery('');
     setStatus('');
+    setCategory('');
     showLanding(id);
     skipInputFocus.current = true; // a phone keyboard would cover the landing
     setView('planet');
@@ -110,10 +121,12 @@ export default function App() {
         items={items}
         query={cleanTitle(query)}
         status={status}
+        category={category}
         selectedId={selected?.id ?? null}
         landing={landing}
         visible={onPlanet}
         onSelect={setSelectedId}
+        onCategory={pickCategory}
       />
 
       <header className="header">
@@ -127,12 +140,18 @@ export default function App() {
         {onPlanet ? (
           <PlanetScreen
             items={items}
-            matches={listForPlanet(items, { query, status })}
+            matches={listForPlanet(items, { query, status, category })}
             query={query}
             status={status}
+            category={category}
             selected={selected}
             onSearch={search}
             onFilter={filter}
+            onCategory={pickCategory}
+            onAllCategories={() => {
+              pickCategory('');
+              keepFocus();
+            }}
             onSelect={setSelectedId}
             onLand={landSearch}
             onFavorite={favorite}

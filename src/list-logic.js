@@ -32,16 +32,18 @@ export function createItem(items, { title, category, progress, series = '' }) {
 const byTitle = (a, b) => a.title.localeCompare(b.title);
 const byProgress = (a, b) => PROGRESS.indexOf(a.progress) - PROGRESS.indexOf(b.progress);
 
-// The rows beside the planet. `status` is a progress or 'favorites'. A search wins over it.
+// The rows beside the planet. `status` is a progress or 'favorites', and can be combined
+// with a category. A search wins over both.
 // The first row of a search is also its best match.
-export function listForPlanet(items, { query = '', status = '' }) {
+export function listForPlanet(items, { query = '', status = '', category = '' }) {
   const wanted = cleanTitle(query);
   if (wanted) {
     const startsWithIt = (item) => Number(item.title.startsWith(wanted));
     return searchTitles(items, wanted).sort((a, b) => startsWithIt(b) - startsWithIt(a) || byTitle(a, b));
   }
-  if (status && status !== 'favorites') return items.filter((item) => item.progress === status).sort(byTitle);
-  const shown = status ? items.filter((item) => item.favorite) : [...items];
+  const shown = items.filter((item) =>
+    (!category || item.category === category) &&
+    (!status || (status === 'favorites' ? item.favorite : item.progress === status)));
   return shown.sort((a, b) => byProgress(a, b) || byTitle(a, b));
 }
 
