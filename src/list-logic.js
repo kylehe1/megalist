@@ -32,7 +32,7 @@ export function createItem(items, { title, category, progress, series = '' }) {
 const byTitle = (a, b) => a.title.localeCompare(b.title);
 const byProgress = (a, b) => PROGRESS.indexOf(a.progress) - PROGRESS.indexOf(b.progress);
 
-// The rows beside the planet. A search wins over a progress filter.
+// The rows beside the planet. `status` is a progress or 'favorites'. A search wins over it.
 // The first row of a search is also its best match.
 export function listForPlanet(items, { query = '', status = '' }) {
   const wanted = cleanTitle(query);
@@ -40,8 +40,9 @@ export function listForPlanet(items, { query = '', status = '' }) {
     const startsWithIt = (item) => Number(item.title.startsWith(wanted));
     return searchTitles(items, wanted).sort((a, b) => startsWithIt(b) - startsWithIt(a) || byTitle(a, b));
   }
-  if (status) return items.filter((item) => item.progress === status).sort(byTitle);
-  return [...items].sort((a, b) => byProgress(a, b) || byTitle(a, b));
+  if (status && status !== 'favorites') return items.filter((item) => item.progress === status).sort(byTitle);
+  const shown = status ? items.filter((item) => item.favorite) : [...items];
+  return shown.sort((a, b) => byProgress(a, b) || byTitle(a, b));
 }
 
 // Groups for the list view, as [{ name, items }]. Empty groups are left out.

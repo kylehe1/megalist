@@ -10,6 +10,7 @@
  * planet.destroy();
  *
  * item = { id, title, category, progress, favorite }
+ *   status: '' for everything, a progress, or 'favorites'
  *   category: 'romance' | 'shonen' | 'movies' | 'story'
  *   progress: 'in progress' | 'planned' | 'finished' | 'unreleased'
  *   favorite: true draws a bigger, glowing star instead of a dot
@@ -204,6 +205,7 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
   const isLit = (item) => {
     const q = data.query.trim().toLowerCase();
     if (q) return item.title.toLowerCase().includes(q);
+    if (data.status === 'favorites') return Boolean(item.favorite);
     return data.status ? item.progress === data.status : true;
   };
 

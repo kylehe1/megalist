@@ -195,6 +195,10 @@ input::placeholder {
   font-size: 14px;
 }
 
+.panel .chip svg {
+  vertical-align: -2px;
+}
+
 .panel-heading {
   margin: 22px 0 6px;
   font-size: 14px;
@@ -256,17 +260,9 @@ input::placeholder {
   color: var(--line-strong);
 }
 
-.star-button svg {
-  fill: none;
-}
-
 .star-button:hover,
 .star-button[aria-pressed='true'] {
   color: var(--text);
-}
-
-.star-button[aria-pressed='true'] svg {
-  fill: currentColor;
 }
 
 .title-dot {

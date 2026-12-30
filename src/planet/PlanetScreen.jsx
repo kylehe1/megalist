@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { PROGRESS } from '../constants.js';
 import { describeItem } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
+import Star from '../ui/Star.jsx';
 
 const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 
@@ -68,6 +69,12 @@ export default function PlanetScreen({
             {name} {items.filter((item) => item.progress === name).length}
           </Chip>
         ))}
+        {!example && (
+          <Chip on={status === 'favorites'} onClick={() => onFilter(status === 'favorites' ? '' : 'favorites')}>
+            <span className="visually-hidden">favorites</span>
+            <Star size={14} filled /> {items.filter((item) => item.favorite).length}
+          </Chip>
+        )}
       </div>}
 
       {!empty && <h2 className="panel-heading"><span role="status">{heading}</span></h2>}
@@ -80,6 +87,8 @@ export default function PlanetScreen({
             <button type="button" className="edit-button" onClick={onExample}>See an example</button>
           </div>
         </div>
+      ) : status === 'favorites' && rows.length === 0 ? (
+        <p className="not-found">No favorites yet. Press the star next to a title to add one.</p>
       ) : notFound ? (
         <>
           <p className="not-found">Not on your planet yet. Where should it land?</p>
@@ -123,9 +132,7 @@ export default function PlanetScreen({
                     aria-pressed={Boolean(item.favorite)}
                     onClick={() => onFavorite(item)}
                   >
-                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-                      <path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.4 9.5l6.7-.9z" />
-                    </svg>
+                    <Star size={18} filled={item.favorite} />
                   </button>
                 )}
               </div>

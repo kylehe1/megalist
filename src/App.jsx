@@ -47,8 +47,8 @@ export default function App() {
     setSelectedId(bestMatch?.id ?? null);
   }
 
-  function filter(progress) {
-    setStatus(progress);
+  function filter(newStatus) {
+    setStatus(newStatus);
     setQuery('');
     setSelectedId(null);
   }
@@ -92,6 +92,11 @@ export default function App() {
     keepFocus();
   }
 
+  function favorite(item) {
+    list.update(item, { favorite: !item.favorite });
+    if (status === 'favorites') keepFocus(); // the row may leave the list
+  }
+
   function undo() {
     if (example) switchExample(false);
     list.undo();
@@ -130,7 +135,7 @@ export default function App() {
             onFilter={filter}
             onSelect={setSelectedId}
             onLand={landSearch}
-            onFavorite={(item) => list.update(item, { favorite: !item.favorite })}
+            onFavorite={favorite}
             onEdit={() => openList(selected.title)}
             example={example}
             onStart={() => openList('')}
