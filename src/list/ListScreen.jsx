@@ -5,9 +5,10 @@ import { loadPrefs, savePrefs } from '../storage.js';
 import Chip from '../ui/Chip.jsx';
 import AddForm from './AddForm.jsx';
 import AnimeTable from './AnimeTable.jsx';
+import BackupButtons from './BackupButtons.jsx';
 
 // `editTitle` fills the input when I come here from "Edit this title".
-export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpdate, onRemove, inputRef }) {
+export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpdate, onRemove, onRestore, onMessage, inputRef }) {
   const [text, setText] = useState(editTitle);
   const [prefs, setPrefs] = useState(loadPrefs); // { groupBy, category, progress }
 
@@ -78,6 +79,7 @@ export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpd
         {typing && shown.length === 0 && (
           <p className="no-rows">Not on your list yet. Pick a category and press Enter to add it.</p>
         )}
+        <BackupButtons items={items} onRestore={onRestore} onMessage={onMessage} />
       </div>
     </div>
   );

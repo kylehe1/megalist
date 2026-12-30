@@ -484,6 +484,26 @@ input::placeholder {
   color: var(--text-muted);
 }
 
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-left: 24px;
+}
+
+.backup button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.backup button:hover {
+  color: var(--text);
+}
+
 /* ---------- Toast ---------- */
 
 .toast {
@@ -558,6 +578,7 @@ input::placeholder {
   .panel .chip,
   .land-button,
   .toast button,
+  .backup button,
   .next-button,
   .remove-button {
     min-height: 44px;

@@ -128,6 +128,8 @@ export default function App() {
             onAdd={list.add}
             onUpdate={list.update}
             onRemove={remove}
+            onRestore={list.restore}
+            onMessage={list.showMessage}
             inputRef={inputRef}
           />
         )}

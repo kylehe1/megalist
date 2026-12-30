@@ -30,6 +30,10 @@ export function listReducer(state, action) {
     }
     case 'remove':
       return change(state.items.filter((item) => item.id !== action.item.id), `Removed ${action.item.title}`);
+    case 'restore':
+      return change(action.items, `Restored ${action.items.length} anime`);
+    case 'message':
+      return { ...state, toast: toast(action.message) };
     case 'undo':
       return state.previous ? { items: state.previous, previous: null, justAddedId: null, toast: null } : state;
     case 'save failed':
@@ -73,6 +77,8 @@ export function useAnimeList() {
     },
     update: (item, changes) => dispatch({ type: 'update', item, changes }),
     remove: (item) => dispatch({ type: 'remove', item }),
+    restore: (newItems) => dispatch({ type: 'restore', items: newItems }),
+    showMessage: (message) => dispatch({ type: 'message', message }),
     undo: () => dispatch({ type: 'undo' }),
     hideToast: () => dispatch({ type: 'hide toast' }),
   };
