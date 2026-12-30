@@ -208,13 +208,17 @@ input::placeholder {
   overflow-y: auto;
 }
 
+.title-item {
+  position: relative;
+}
+
 .title-row {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px 44px 8px 10px; /* room for the star */
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -231,8 +235,38 @@ input::placeholder {
 }
 
 /* Drawn inside the row, because the scrolling list would cut it off. */
-.title-row:focus-visible {
+.title-row:focus-visible,
+.star-button:focus-visible {
   outline-offset: -2px;
+}
+
+/* On top of the row, because a button can't hold another button. */
+.star-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--line-strong);
+}
+
+.star-button svg {
+  fill: none;
+}
+
+.star-button:hover,
+.star-button[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.star-button[aria-pressed='true'] svg {
+  fill: currentColor;
 }
 
 .title-dot {

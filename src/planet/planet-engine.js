@@ -9,9 +9,10 @@
  * planet.setVisible(b);  // pause drawing while the list view is showing
  * planet.destroy();
  *
- * item = { id, title, category, progress }
+ * item = { id, title, category, progress, favorite }
  *   category: 'romance' | 'shonen' | 'movies' | 'story'
  *   progress: 'in progress' | 'planned' | 'finished' | 'unreleased'
+ *   favorite: true draws a bigger, glowing star instead of a dot
  *
  * onSelect(id | null) fires when a title dot (or empty space) is clicked.
  */
@@ -42,6 +43,16 @@ const SLOTS = 120; // title positions available on each continent
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+// Adds a five-pointed star to the current path.
+function starPath(ctx, x, y, r) {
+  for (let i = 0; i < 10; i++) {
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    const reach = i % 2 ? r * 0.5 : r;
+    ctx.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);
+  }
+  ctx.closePath();
+}
 
 // Seeded random, so the planet looks identical on every load.
 function makeRandom(seed) {
@@ -341,11 +352,21 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
       const strong = hot || (picky && lit);
       const hue = LANDS[landOf(item)].hues[0];
       if (front) hits.push([item.id, s[0], s[1]]);
-      const r = unit * (hot ? 6 : picky && lit ? 5 : 3.7);
+      const r = unit * (hot ? 6 : picky && lit ? 5 : 3.7) * (item.favorite ? 2 : 1);
       const a = (front ? 1 : 0.16) * (lit || hot ? 1 : 0.3);
+      if (item.favorite) {
+        ctx.fillStyle = hue;
+        ctx.globalAlpha = a * 0.22;
+        for (const spread of [1.5, 2.1]) {
+          ctx.beginPath();
+          ctx.arc(s[0], s[1], r * spread, 0, TAU);
+          ctx.fill();
+        }
+      }
       ctx.globalAlpha = a;
       ctx.beginPath();
-      ctx.arc(s[0], s[1], r, 0, TAU);
+      if (item.favorite) starPath(ctx, s[0], s[1], r);
+      else ctx.arc(s[0], s[1], r, 0, TAU);
       if (item.progress === 'planned') {
         ctx.fillStyle = BG;
         ctx.fill();
@@ -393,7 +414,8 @@ export function createPlanet(canvas, { onSelect = () => {}, spin = 1, dotCount =
     ctx.font = '600 17px Figtree, Arial, sans-serif';
     for (const [title, x, y, r] of tags) {
       const w = ctx.measureText(title).width;
-      const tx = x + 24 + w > W - 16 ? Math.max(12, x - 20 - w) : x + 20;
+      const gap = Math.max(20, r + 14); // keeps the label off a favorite's bigger star
+      const tx = x + gap + 4 + w > W - 16 ? Math.max(12, x - gap - w) : x + gap;
       ctx.globalAlpha = 1;
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;

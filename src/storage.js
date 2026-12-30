@@ -14,6 +14,7 @@ const isValidItem = (item) =>
   CATEGORIES.includes(item.category) &&
   PROGRESS.includes(item.progress) &&
   ['', ...SERIES].includes(item.series) &&
+  [undefined, true, false].includes(item.favorite) &&
   Number.isFinite(item.createdAt);
 
 export function listToText(items) {

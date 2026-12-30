@@ -37,7 +37,8 @@ it('reports a failed save', () => {
 it('rejects lists that are not valid', () => {
   const [item] = exampleItems;
   expect(textToList(listToText([item]))).toEqual([item]);
-  for (const items of [[{ ...item, category: 'manhwa' }], [{ ...item, title: '' }], [null], [item, item], 'no']) {
+  expect(textToList(listToText([{ ...item, favorite: true }]))).toEqual([{ ...item, favorite: true }]);
+  for (const items of [[{ ...item, category: 'manhwa' }], [{ ...item, favorite: 'yes' }], [{ ...item, title: '' }], [null], [item, item], 'no']) {
     expect(textToList(listToText(items))).toBeNull();
   }
   expect(textToList('null')).toBeNull();

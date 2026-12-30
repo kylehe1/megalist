@@ -66,5 +66,6 @@ export function describeItem({ category, progress, series }) {
 export function describeChange(title, changes) {
   if (changes.progress) return `${title} is now ${changes.progress}`;
   if (changes.category) return `${title} moved to ${changes.category}`;
+  if ('favorite' in changes) return `${title} ${changes.favorite ? 'added to' : 'removed from'} favorites`;
   return `${title} updated`;
 }

@@ -10,6 +10,7 @@ Instead of a plain list, it opens on a slowly turning planet made of dots. Every
 - **The ring around the planet** holds anime that haven't come out yet.
 - **Drag the planet** to spin it, and click a bright dot to see which anime it is.
 - **Search for a title** and the planet turns to show you where it is. If it isn't there yet, pick a continent and watch it land.
+- **Press the star next to a title** to make it a favorite. It becomes a bigger, glowing star on the planet. Press it again to undo.
 
 ## The list
 

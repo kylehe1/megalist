@@ -8,7 +8,7 @@ const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 // The panel beside the planet: search, filters and the matching titles.
 // `matches` is already filtered and in order.
 export default function PlanetScreen({
-  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, onEdit, example, onStart, onExample, searchRef,
+  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, onFavorite, onEdit, example, onStart, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const searching = query.trim() !== '';
@@ -32,7 +32,7 @@ export default function PlanetScreen({
   // Bring the selected row into view by scrolling only this list, never the page.
   useEffect(() => {
     const list = listRef.current;
-    const row = list?.querySelector('[aria-pressed="true"]');
+    const row = list?.querySelector('.title-row[aria-pressed="true"]');
     if (!row) return;
     const listBox = list.getBoundingClientRect();
     const rowBox = row.getBoundingClientRect();
@@ -102,19 +102,33 @@ export default function PlanetScreen({
           {rows.map((item) => {
             const on = item === selected;
             return (
-              <button
-                key={item.id}
-                type="button"
-                className="title-row"
-                aria-pressed={on}
-                onClick={() => onSelect(on ? null : item.id)}
-              >
-                <span className="title-dot" style={{ background: `var(--${item.category})` }} />
-                <span>
-                  {item.title}
-                  {on && <span className="title-details">{describeItem(item)}</span>}
-                </span>
-              </button>
+              <div key={item.id} className="title-item">
+                <button
+                  type="button"
+                  className="title-row"
+                  aria-pressed={on}
+                  onClick={() => onSelect(on ? null : item.id)}
+                >
+                  <span className="title-dot" style={{ background: `var(--${item.category})` }} />
+                  <span>
+                    {item.title}
+                    {on && <span className="title-details">{describeItem(item)}</span>}
+                  </span>
+                </button>
+                {!example && (
+                  <button
+                    type="button"
+                    className="star-button"
+                    aria-label={`Favorite ${item.title}`}
+                    aria-pressed={Boolean(item.favorite)}
+                    onClick={() => onFavorite(item)}
+                  >
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                      <path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.4 9.5l6.7-.9z" />
+                    </svg>
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>

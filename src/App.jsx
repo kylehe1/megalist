@@ -130,6 +130,7 @@ export default function App() {
             onFilter={filter}
             onSelect={setSelectedId}
             onLand={landSearch}
+            onFavorite={(item) => list.update(item, { favorite: !item.favorite })}
             onEdit={() => openList(selected.title)}
             example={example}
             onStart={() => openList('')}
