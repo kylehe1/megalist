@@ -6,6 +6,3 @@ export const PROGRESS = ['in progress', 'planned', 'finished', 'unreleased'];
 
 // About the show itself. '' means unknown.
 export const SERIES = ['ongoing', 'ended', 'unlikely'];
-
-// The day I watched my first anime.
-export const START_DATE = '6/24/21';

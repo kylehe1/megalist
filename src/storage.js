@@ -1,5 +1,4 @@
 // The only file that touches localStorage. To sync somewhere else later, swap this file.
-import startingItems from './data/anime.json';
 import { CATEGORIES, PROGRESS, SERIES } from './constants.js';
 import { cleanTitle } from './list-logic.js';
 
@@ -40,7 +39,7 @@ export function textToList(text) {
 export function loadList() {
   try {
     const text = localStorage.getItem(LIST_KEY);
-    if (text === null) return startingItems;
+    if (text === null) return [];
     const items = textToList(text);
     if (items) return items;
     // Keep a copy of the broken data, because the next save replaces it.
@@ -48,7 +47,7 @@ export function loadList() {
   } catch {
     // Storage is blocked or full. The site still works, and saving will report the problem.
   }
-  return startingItems;
+  return [];
 }
 
 // Returns false if saving failed.

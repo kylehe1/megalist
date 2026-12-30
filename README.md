@@ -1,6 +1,6 @@
 # mega list
 
-mega list is a website that keeps track of the anime I've watched, the ones I'm watching now, and the ones I want to watch next.
+mega list is a website that keeps track of the anime you've watched, the ones you're watching now, and the ones you want to watch next.
 
 Instead of a plain list, it opens on a slowly turning planet made of dots. Every bright dot is an anime.
 
@@ -22,7 +22,7 @@ Press **Add or edit** to see everything as a simple list. There you can:
 
 ## Good to know
 
-The site starts with 72 anime from my own list. You can change anything you like, and it only changes for you.
+Your planet starts empty, and there's nothing to sign up for. Press **See an example** to look around mine first. Your list is your own, and other visitors can't see it.
 
 Your changes are remembered on the device and browser you're using. They won't show up on your other devices, and clearing your browser's data erases them.
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import exampleItems from './data/anime.json';
 import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
@@ -8,7 +9,9 @@ import { useAnimeList } from './useAnimeList.js';
 
 export default function App() {
   const list = useAnimeList();
-  const { items, toast } = list;
+  const { toast } = list;
+  const [example, setExample] = useState(false); // looking at the example list, which is never saved
+  const items = example ? exampleItems : list.items;
   const [view, setView] = useState('planet'); // 'planet' | 'list'
   const onPlanet = view === 'planet';
   const [editTitle, setEditTitle] = useState(''); // what the add input starts with
@@ -55,7 +58,15 @@ export default function App() {
     setLanding({ id });
   }
 
+  function switchExample(on) {
+    setExample(on);
+    setQuery('');
+    setStatus('');
+    setSelectedId(null);
+  }
+
   function openList(title) {
+    if (example) switchExample(false);
     setEditTitle(title);
     setView('list');
   }
@@ -71,6 +82,7 @@ export default function App() {
 
   // Adds the title I searched for and could not find.
   function landSearch(category) {
+    setExample(false);
     showLanding(list.add({ title: query, category, progress: 'planned' }));
     keepFocus();
   }
@@ -81,6 +93,7 @@ export default function App() {
   }
 
   function undo() {
+    if (example) switchExample(false);
     list.undo();
     keepFocus();
   }
@@ -118,6 +131,12 @@ export default function App() {
             onSelect={setSelectedId}
             onLand={landSearch}
             onEdit={() => openList(selected.title)}
+            example={example}
+            onStart={() => openList('')}
+            onExample={() => {
+              switchExample(true);
+              keepFocus();
+            }}
             searchRef={inputRef}
           />
         ) : (

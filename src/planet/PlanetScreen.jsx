@@ -8,7 +8,7 @@ const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 // The panel beside the planet: search, filters and the matching titles.
 // `matches` is already filtered and in order.
 export default function PlanetScreen({
-  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, onEdit, searchRef,
+  items, matches, query, status, selected, onSearch, onFilter, onSelect, onLand, onEdit, example, onStart, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const searching = query.trim() !== '';
@@ -16,6 +16,7 @@ export default function PlanetScreen({
   // A dot can be clicked while a search or filter hides its title. Then show only that title.
   const outsideFilter = selected && !matches.includes(selected);
   const rows = outsideFilter ? [selected] : matches;
+  const empty = items.length === 0 && !searching;
   const notFound = searching && rows.length === 0;
 
   let heading = `All ${items.length}`;
@@ -54,17 +55,32 @@ export default function PlanetScreen({
         onKeyDown={(event) => event.key === 'Escape' && onSearch('')}
       />
 
-      <div className="chips panel-filters" role="group" aria-label="Show by progress">
+      {example && (
+        <div className="welcome">
+          <p>This is an example list. Yours starts empty.</p>
+          <button type="button" className="switch-button" onClick={onStart}>Start my own list</button>
+        </div>
+      )}
+
+      {items.length > 0 && <div className="chips panel-filters" role="group" aria-label="Show by progress">
         {PROGRESS.map((name) => (
           <Chip key={name} on={status === name} onClick={() => onFilter(status === name ? '' : name)}>
             {name} {items.filter((item) => item.progress === name).length}
           </Chip>
         ))}
-      </div>
+      </div>}
 
-      <h2 className="panel-heading"><span role="status">{heading}</span></h2>
+      {!empty && <h2 className="panel-heading"><span role="status">{heading}</span></h2>}
 
-      {notFound ? (
+      {empty ? (
+        <div className="welcome">
+          <p>Welcome! This planet is yours to fill. Every anime you add becomes a bright dot on it.</p>
+          <div className="chips">
+            <button type="button" className="switch-button" onClick={onStart}>Add my first anime</button>
+            <button type="button" className="edit-button" onClick={onExample}>See an example</button>
+          </div>
+        </div>
+      ) : notFound ? (
         <>
           <p className="not-found">Not on your planet yet. Where should it land?</p>
           <div className="chips">
@@ -104,7 +120,7 @@ export default function PlanetScreen({
         </div>
       )}
 
-      {selected && <button type="button" className="edit-button" onClick={onEdit}>Edit this title</button>}
+      {selected && !example && <button type="button" className="edit-button" onClick={onEdit}>Edit this title</button>}
     </div>
   );
 }

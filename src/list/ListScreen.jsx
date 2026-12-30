@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { START_DATE } from '../constants.js';
 import { cleanTitle, findByTitle, groupItems, searchTitles } from '../list-logic.js';
 import { loadPrefs, savePrefs } from '../storage.js';
 import Chip from '../ui/Chip.jsx';
@@ -53,7 +52,7 @@ export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpd
 
       <div className="toolbar">
         <p className="toolbar-count">
-          {typing ? `${shown.length} matching` : `${items.length} anime since ${START_DATE}`}
+          {typing ? `${shown.length} matching` : `${items.length} anime`}
         </p>
         <div className="chips" role="group" aria-label="Group the list by">
           <span className="toolbar-label">Group by</span>
@@ -78,6 +77,9 @@ export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpd
         ))}
         {typing && shown.length === 0 && (
           <p className="no-rows">Not on your list yet. Pick a category and press Enter to add it.</p>
+        )}
+        {!typing && items.length === 0 && (
+          <p className="no-rows">Your list is empty. Type a title above and press Enter to add it.</p>
         )}
         <BackupButtons items={items} onRestore={onRestore} onMessage={onMessage} />
       </div>

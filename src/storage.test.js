@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import startingItems from './data/anime.json';
+import exampleItems from './data/anime.json';
 import { listToText, loadList, loadPrefs, saveList, savePrefs, textToList } from './storage.js';
 
 let saved;
@@ -11,10 +11,10 @@ beforeEach(() => {
   });
 });
 
-it('loads the starting data only when nothing is saved', () => {
-  expect(loadList()).toEqual(startingItems);
-  saveList(startingItems.slice(0, 3));
-  expect(loadList()).toEqual(startingItems.slice(0, 3));
+it('starts empty, then loads what was saved', () => {
+  expect(loadList()).toEqual([]);
+  saveList(exampleItems.slice(0, 3));
+  expect(loadList()).toEqual(exampleItems.slice(0, 3));
 });
 
 it('treats an empty list as a real list', () => {
@@ -24,18 +24,18 @@ it('treats an empty list as a real list', () => {
 
 it('keeps a copy of broken data', () => {
   saved.set('mega-list:v1', '{"version":1,"items":[{]');
-  expect(loadList()).toEqual(startingItems);
+  expect(loadList()).toEqual([]);
   expect(saved.get('mega-list:broken')).toBe('{"version":1,"items":[{]');
 });
 
 it('reports a failed save', () => {
   vi.stubGlobal('localStorage', { setItem: () => { throw new Error('full'); } });
   expect(saveList([])).toBe(false);
-  expect(loadList()).toEqual(startingItems);
+  expect(loadList()).toEqual([]);
 });
 
 it('rejects lists that are not valid', () => {
-  const [item] = startingItems;
+  const [item] = exampleItems;
   expect(textToList(listToText([item]))).toEqual([item]);
   for (const items of [[{ ...item, category: 'manhwa' }], [{ ...item, title: '' }], [null], [item, item], 'no']) {
     expect(textToList(listToText(items))).toBeNull();
