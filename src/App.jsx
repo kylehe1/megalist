@@ -4,6 +4,7 @@ import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
+import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
 
@@ -130,7 +131,10 @@ export default function App() {
       />
 
       <header className="header">
-        <h1 className="wordmark">mega list</h1>
+        <div className="brand">
+          <h1 className="wordmark">mega list</h1>
+          <SecretNote />
+        </div>
         <button type="button" className="switch-button" onClick={() => (onPlanet ? openList('') : setView('planet'))}>
           {onPlanet ? 'Add or edit' : 'Back to planet'}
         </button>

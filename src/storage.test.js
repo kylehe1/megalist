@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import exampleItems from './data/anime.json';
-import { listToText, loadList, loadPrefs, saveList, savePrefs, textToList } from './storage.js';
+import { listToText, loadList, loadNote, loadPrefs, saveList, saveNote, savePrefs, textToList } from './storage.js';
 
 let saved;
 beforeEach(() => {
@@ -49,4 +49,10 @@ it('remembers the chips, and ignores values it does not know', () => {
   expect(loadPrefs()).toEqual({ groupBy: 'progress', category: 'shonen', progress: 'planned' });
   savePrefs({ groupBy: 'category', category: 'story', progress: 'nonsense' });
   expect(loadPrefs()).toEqual({ groupBy: 'category', category: 'story', progress: 'planned' });
+});
+
+it('remembers the note', () => {
+  expect(loadNote()).toBe('');
+  saveNote('since 6/24/21');
+  expect(loadNote()).toBe('since 6/24/21');
 });

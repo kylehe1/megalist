@@ -5,6 +5,7 @@ import { cleanTitle } from './list-logic.js';
 const LIST_KEY = 'mega-list:v1';
 const BROKEN_KEY = 'mega-list:broken';
 const PREFS_KEY = 'mega-list:prefs';
+const NOTE_KEY = 'mega-list:note';
 const DEFAULT_PREFS = { groupBy: 'progress', category: 'shonen', progress: 'planned' };
 
 const isValidItem = (item) =>
@@ -89,5 +90,21 @@ export function savePrefs(prefs) {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Not worth a message: only the remembered chips are lost.
+  }
+}
+
+export function loadNote() {
+  try {
+    return localStorage.getItem(NOTE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveNote(note) {
+  try {
+    localStorage.setItem(NOTE_KEY, note);
+  } catch {
+    // Not worth a message: only the note is lost.
   }
 }

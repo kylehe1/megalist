@@ -90,6 +90,30 @@ input::placeholder {
   outline: 0;
 }
 
+.brand {
+  position: relative;
+}
+
+/* Out of the flow, so the page looks the same whether or not anything is written. */
+.secret-note {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 320px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px; /* anything smaller makes iPhones zoom in */
+  pointer-events: auto;
+}
+
+.secret-note:placeholder-shown:not(:focus) {
+  cursor: default;
+}
+
 .switch-button {
   pointer-events: auto;
   min-height: 46px;
@@ -638,6 +662,11 @@ input::placeholder {
   /* One screen tall instead of the whole page, which would be a huge canvas to redraw. */
   .planet {
     height: 100lvh;
+  }
+
+  /* Stops before the button beside it. */
+  .secret-note {
+    width: 140px;
   }
 
   .panel {
