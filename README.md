@@ -1,44 +1,29 @@
 # mega list
 
-My anime tracker. The home screen is a planet made of dots, where every title is a bright dot on its category's continent. The list view is for adding and editing.
+mega list is a website that keeps track of the anime I've watched, the ones I'm watching now, and the ones I want to watch next.
 
-Built with Vite, React and plain CSS. The planet is a 2D canvas.
+Instead of a plain list, it opens on a slowly turning planet made of dots. Every bright dot is an anime.
 
-## Run it
+## The planet
 
-```
-npm install
-npm run dev
-```
+- **Each continent is a type of anime:** shonen (action and adventure), romance, story or movies. Each has its own color.
+- **The ring around the planet** holds anime that haven't come out yet.
+- **Drag the planet** to spin it, and click a bright dot to see which anime it is.
+- **Search for a title** and the planet turns to show you where it is. If it isn't there yet, pick a continent and watch it land.
 
-Then open the address it prints, usually http://localhost:5173.
+## The list
 
-## Test and build
+Press **Add or edit** to see everything as a simple list. There you can:
 
-```
-npm test
-npm run build
-npm run preview   # serves the finished build
-```
+- add a new anime
+- mark one as planned, in progress, finished or unreleased
+- note whether the series is still going, has ended, or is unlikely to continue
+- remove one, and undo it if you change your mind
 
-## Deploy
+## Good to know
 
-Import the repository in [Vercel](https://vercel.com/new) and press Deploy. Vercel detects Vite, so there is nothing to set up.
+The site starts with 72 anime from my own list. You can change anything you like, and it only changes for you.
 
-## Where things are
+Your changes are remembered on the device and browser you're using. They won't show up on your other devices, and clearing your browser's data erases them.
 
-| Path | What it does |
-| --- | --- |
-| `src/App.jsx` | Switches views and connects everything |
-| `src/useAnimeList.js` | Add, update, remove, undo |
-| `src/list-logic.js` | Cleaning, searching, sorting and grouping |
-| `src/storage.js` | The only file that touches localStorage |
-| `src/planet/` | The planet and the search panel |
-| `src/list/` | The add form, tables and backup buttons |
-| `src/data/anime.json` | The 72 titles a new browser starts with |
-
-## My data
-
-The list is saved in the browser, so each browser and each address has its own copy, and clearing site data erases it. Use `Download backup` at the bottom of the list view now and then. `Restore backup` replaces the list with a file, on any device.
-
-If the saved list can't be read, the site starts again from the 72 titles and keeps the unreadable copy in localStorage under `mega-list:broken`.
+To keep a copy, press **Download backup** at the bottom of the list. **Restore backup** brings it back, on any device. It replaces whatever list is there.
