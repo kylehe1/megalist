@@ -635,7 +635,7 @@ input::placeholder {
   .table tbody th {
     flex: 1;
     min-width: 0;
-    padding: 8px 0;
+    padding: 8px 8px 8px 0;
     overflow-wrap: anywhere;
   }
 
