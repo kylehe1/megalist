@@ -437,6 +437,22 @@ input::placeholder {
   flex-wrap: wrap;
   gap: 12px 30px;
   margin-top: 16px;
+  clip-path: inset(-8px); /* hides the bar of a group that wrapped onto its own line */
+}
+
+/* A thin bar in the middle of the gap between two groups. */
+.add-picks .chips + .chips {
+  position: relative;
+}
+
+.add-picks .chips + .chips::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: -15px;
+  width: 1px;
+  background: var(--line-strong);
 }
 
 .add-note {
