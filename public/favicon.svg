@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <clipPath id="planet"><circle cx="16" cy="16" r="11.5"/></clipPath>
+  <g transform="rotate(-20 16 16)">
+    <ellipse cx="16" cy="16" rx="14.8" ry="4.6" fill="none" stroke="#C9D4F2" stroke-width="2"/>
+    <g clip-path="url(#planet)">
+      <path fill="#33478F" d="M0 0h32v32H0z"/>
+      <circle cx="19" cy="19" r="8.5" fill="#FF7FAE"/>
+      <circle cx="7" cy="12" r="6" fill="#FF9A3C"/>
+      <circle cx="24" cy="7" r="5" fill="#F5E36B"/>
+      <circle cx="11" cy="27" r="4.5" fill="#B196FF"/>
+      <path d="M1.2 16a14.8 4.6 0 0 0 29.6 0" fill="none" stroke="#04060E" stroke-width="3.6"/>
+    </g>
+    <path d="M1.2 16a14.8 4.6 0 0 0 29.6 0" fill="none" stroke="#DDE5FA" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+</svg>
