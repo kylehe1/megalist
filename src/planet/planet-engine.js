@@ -183,6 +183,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   const shade = [...LANDS, 'ocean'].map(() => 1); // how lit each continent is, and the ocean last
   let goal = null;
   let drag = null;
+  let ringTurn = 0; // how far the ring and its titles have turned, on top of the planet's own turning
   let restUntil = 0; // after a drag, the planet holds still until this time
   let hoverId = null;
   let hoverName = null;
@@ -226,6 +227,12 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     places = next;
   }
 
+  function turnWithRing(p) {
+    const cos = Math.cos(ringTurn), sin = Math.sin(ringTurn);
+    return [p[0] * cos + p[2] * sin, p[1], -p[0] * sin + p[2] * cos];
+  }
+  const spotOf = (place) => (place.zone === 'ring' ? turnWithRing(place.p) : place.p);
+
   const isLit = (item) => {
     const q = data.query.trim().toLowerCase();
     if (q) return item.title.toLowerCase().includes(q);
@@ -264,6 +271,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     const pickedLand = LANDS.findIndex((l) => l.key === data.category);
     shade.forEach((v, i) => { shade[i] += ((pickedLand < 0 || i === pickedLand ? 1 : 0.18) - v) * ease; });
     cam.names += ((data.query.trim() || data.selectedId != null ? 0 : 1) - cam.names) * ease;
+    if (!still && !goal?.onRing) ringTurn += dt * 0.05; // holds still while looking at a title on it
     cam.dim += ((picky || data.selectedId != null ? 1 : 0) - cam.dim) * ease;
     cam.focus += ((goal ? 1 : 0) - cam.focus) * ease;
 
@@ -336,10 +344,9 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       }
     }
 
-    const cosA = Math.cos(tm * 0.05), sinA = Math.sin(tm * 0.05);
     ctx.fillStyle = '#C9D4F2';
     for (const q of world.ring) {
-      const s = project([q[0] * cosA + q[2] * sinA, q[1], -q[0] * sinA + q[2] * cosA], 1);
+      const s = project(turnWithRing(q), 1);
       const behind = s[2] < 0 && Math.hypot(s[0] - cx, s[1] - cy) < R;
       ctx.globalAlpha = (behind ? 0.07 : 0.2 + 0.5 * q[3]) * (1 - 0.35 * cam.focus);
       const size = unit * (0.8 + q[3]);
@@ -374,7 +381,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
         drop = clamp((now - landing.get(item.id)) / 1300, 0, 1);
         if (drop === 1) landing.delete(item.id);
       }
-      const s = project(place.p, 1 + 1.4 * Math.pow(1 - (still ? 1 : drop), 3));
+      const s = project(spotOf(place), 1 + 1.4 * Math.pow(1 - (still ? 1 : drop), 3));
       const onRing = place.zone === 'ring' && Math.hypot(s[0] - cx, s[1] - cy) > R;
       const front = s[2] > -0.05 || onRing;
       const lit = isLit(item);
@@ -535,11 +542,12 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       const land = LANDS.find((l) => l.key === data.category);
       const place = id != null ? places.get(id) : land && { zone: land.key, p: land.center };
       if (!place) { goal = null; return; }
-      const p = place.p;
+      const p = spotOf(place);
       const onRing = place.zone === 'ring';
       let yaw = Math.atan2(-p[0], p[2]);
       yaw += Math.round((cam.yaw - yaw) / TAU) * TAU; // shortest way round
       goal = {
+        onRing,
         yaw: yaw + (onRing ? 0.35 : 0),
         pitch: onRing ? 0.34 : clamp(Math.atan2(p[1], Math.hypot(p[0], p[2])), -1.1, 1.1),
       };
