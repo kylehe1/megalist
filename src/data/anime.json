@@ -1,0 +1,578 @@
+[
+  {
+    "id": "a001",
+    "title": "my hero academia",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 1
+  },
+  {
+    "id": "a002",
+    "title": "my hero academia: vigilantes",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 2
+  },
+  {
+    "id": "a003",
+    "title": "black clover",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 3
+  },
+  {
+    "id": "a004",
+    "title": "fire force",
+    "category": "shonen",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 4
+  },
+  {
+    "id": "a005",
+    "title": "blue lock",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 5
+  },
+  {
+    "id": "a006",
+    "title": "to be hero x",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 6
+  },
+  {
+    "id": "a007",
+    "title": "sakamoto days",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 7
+  },
+  {
+    "id": "a008",
+    "title": "dandadan",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 8
+  },
+  {
+    "id": "a009",
+    "title": "hell's paradise",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 9
+  },
+  {
+    "id": "a010",
+    "title": "jujutsu kaisen",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 10
+  },
+  {
+    "id": "a011",
+    "title": "solo leveling",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 11
+  },
+  {
+    "id": "a012",
+    "title": "chainsaw man",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 12
+  },
+  {
+    "id": "a013",
+    "title": "wistoria: wand and sword",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 13
+  },
+  {
+    "id": "a014",
+    "title": "gachiakuta",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 14
+  },
+  {
+    "id": "a015",
+    "title": "sentenced to be a hero",
+    "category": "shonen",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 15
+  },
+  {
+    "id": "a016",
+    "title": "windbreaker",
+    "category": "shonen",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 16
+  },
+  {
+    "id": "a017",
+    "title": "gokurakugai",
+    "category": "shonen",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 17
+  },
+  {
+    "id": "a018",
+    "title": "kagurabachi",
+    "category": "shonen",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 18
+  },
+  {
+    "id": "a019",
+    "title": "tougen anki",
+    "category": "shonen",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 19
+  },
+  {
+    "id": "a020",
+    "title": "kaiju no. 8",
+    "category": "shonen",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 20
+  },
+  {
+    "id": "a021",
+    "title": "love is war",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 21
+  },
+  {
+    "id": "a022",
+    "title": "horimiya",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 22
+  },
+  {
+    "id": "a023",
+    "title": "more than a married couple, but not lovers",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 23
+  },
+  {
+    "id": "a024",
+    "title": "rascal does not dream of bunny girl senpai",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 24
+  },
+  {
+    "id": "a025",
+    "title": "rent a girlfriend",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 25
+  },
+  {
+    "id": "a026",
+    "title": "shikimori's not just a cutie",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 26
+  },
+  {
+    "id": "a027",
+    "title": "engage kiss",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 27
+  },
+  {
+    "id": "a028",
+    "title": "call of the night",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 28
+  },
+  {
+    "id": "a029",
+    "title": "my dress up darling",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 29
+  },
+  {
+    "id": "a030",
+    "title": "quintessential quintuplets",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 30
+  },
+  {
+    "id": "a031",
+    "title": "alya sometimes hides her feelings in russian",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 31
+  },
+  {
+    "id": "a032",
+    "title": "spy x family",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 32
+  },
+  {
+    "id": "a033",
+    "title": "takt op. destiny",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 33
+  },
+  {
+    "id": "a034",
+    "title": "bottom tier character tomozaki",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 34
+  },
+  {
+    "id": "a035",
+    "title": "ice guy and his cool female colleague",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 35
+  },
+  {
+    "id": "a036",
+    "title": "can a boy girl friendship hold up",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 36
+  },
+  {
+    "id": "a037",
+    "title": "dealing with the mikadono sisters is a breeze",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 37
+  },
+  {
+    "id": "a038",
+    "title": "the fragrant flower blooms with dignity",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 38
+  },
+  {
+    "id": "a039",
+    "title": "blue box",
+    "category": "romance",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 39
+  },
+  {
+    "id": "a040",
+    "title": "your lie in april",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 40
+  },
+  {
+    "id": "a041",
+    "title": "you and i are polar opposites",
+    "category": "romance",
+    "progress": "in progress",
+    "series": "ongoing",
+    "createdAt": 41
+  },
+  {
+    "id": "a042",
+    "title": "our dating story: the inexperienced me and the experienced you",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 42
+  },
+  {
+    "id": "a043",
+    "title": "angel next door spoils me rotten",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 43
+  },
+  {
+    "id": "a044",
+    "title": "my stepmom's daughter is my ex",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 44
+  },
+  {
+    "id": "a045",
+    "title": "hokkaido gals are super adorable",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 45
+  },
+  {
+    "id": "a046",
+    "title": "makeine: too many losing heroines",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 46
+  },
+  {
+    "id": "a047",
+    "title": "tune into the midnight heart",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 47
+  },
+  {
+    "id": "a048",
+    "title": "insomniacs after school",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 48
+  },
+  {
+    "id": "a049",
+    "title": "hyouka",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 49
+  },
+  {
+    "id": "a050",
+    "title": "chitose is in the ramune bottle",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 50
+  },
+  {
+    "id": "a051",
+    "title": "witch watch",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 51
+  },
+  {
+    "id": "a052",
+    "title": "momose akira's first love is a failure",
+    "category": "romance",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 52
+  },
+  {
+    "id": "a053",
+    "title": "i made friends with the second prettiest girl in my class",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 53
+  },
+  {
+    "id": "a054",
+    "title": "i want to end this love game",
+    "category": "romance",
+    "progress": "finished",
+    "series": "unlikely",
+    "createdAt": 54
+  },
+  {
+    "id": "a055",
+    "title": "ramparts of ice",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 55
+  },
+  {
+    "id": "a056",
+    "title": "fall in love, you false angels",
+    "category": "romance",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 56
+  },
+  {
+    "id": "a057",
+    "title": "smoking behind the supermarket with you",
+    "category": "romance",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 57
+  },
+  {
+    "id": "a058",
+    "title": "love unseen beneath the clear night sky",
+    "category": "romance",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 58
+  },
+  {
+    "id": "a059",
+    "title": "oh boy, was i wrong about her",
+    "category": "romance",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 59
+  },
+  {
+    "id": "a060",
+    "title": "oshi no ko",
+    "category": "story",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 60
+  },
+  {
+    "id": "a061",
+    "title": "classroom of the elite",
+    "category": "story",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 61
+  },
+  {
+    "id": "a062",
+    "title": "frieren: beyond journey's end",
+    "category": "story",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 62
+  },
+  {
+    "id": "a063",
+    "title": "kiznaiver",
+    "category": "story",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 63
+  },
+  {
+    "id": "a064",
+    "title": "witch atelier",
+    "category": "story",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 64
+  },
+  {
+    "id": "a065",
+    "title": "weathering with you",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 65
+  },
+  {
+    "id": "a066",
+    "title": "your name",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 66
+  },
+  {
+    "id": "a067",
+    "title": "i want to eat your pancreas",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 67
+  },
+  {
+    "id": "a068",
+    "title": "to every you i've loved before",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 68
+  },
+  {
+    "id": "a069",
+    "title": "to me, the one who loved you",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 69
+  },
+  {
+    "id": "a070",
+    "title": "the tunnel to summer, the exit of goodbyes",
+    "category": "movies",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 70
+  },
+  {
+    "id": "a071",
+    "title": "5 centimeters per second",
+    "category": "movies",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 71
+  },
+  {
+    "id": "a072",
+    "title": "cosmic princess kaguya",
+    "category": "movies",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 72
+  }
+]
