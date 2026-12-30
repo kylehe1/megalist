@@ -43,6 +43,7 @@ const LANDS = [
   return { ...l, center: l.center.map((v) => v / n) };
 });
 const OCEAN_HUES = ['#4C6FC4', '#3E5BA8', '#6C8FE0'];
+const REST_AFTER_DRAG = 2500; // milliseconds
 const SLOTS = 120; // title positions available on each continent
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -169,6 +170,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   const shade = [...LANDS, 'ocean'].map(() => 1); // how lit each continent is, and the ocean last
   let goal = null;
   let drag = null;
+  let restUntil = 0; // after a drag, the planet holds still until this time
   let hoverId = null;
   let hoverName = null;
   let hits = [];
@@ -239,7 +241,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     if (goal) {
       cam.yaw += (goal.yaw - cam.yaw) * ease;
       cam.pitch += (goal.pitch - cam.pitch) * ease;
-    } else if (!drag && !still && !data.category) {
+    } else if (!drag && !still && !data.category && now > restUntil) {
       cam.yaw += dt * 0.09 * spin;
       cam.pitch += (0.3 - cam.pitch) * ease * 0.15;
     }
@@ -484,20 +486,23 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     hoverId = e.target === canvas && !hoverName ? dotAt(e) : null;
     canvas.style.cursor = hoverName || hoverId != null ? 'pointer' : 'grab';
   }
+  function endDrag() {
+    if (drag?.moved) restUntil = performance.now() + REST_AFTER_DRAG;
+    drag = null;
+  }
   function onUp(e) {
     if (drag && !drag.moved) {
       const name = nameAt(e);
       if (name) onCategory(name);
       else onSelect(dotAt(e));
     }
-    drag = null;
+    endDrag();
   }
-  function onCancel() { drag = null; }
 
   canvas.addEventListener('pointerdown', onDown);
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onCancel);
+  window.addEventListener('pointercancel', endDrag);
 
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
@@ -530,7 +535,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       canvas.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('pointercancel', endDrag);
     },
   };
 }
