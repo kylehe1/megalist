@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import exampleItems from './data/anime.json';
+import exampleItems from './data/example.json';
 import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "a003",
+    "title": "black clover",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 3
+  },
+  {
+    "id": "a021",
+    "title": "love is war",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 21
+  },
+  {
+    "id": "a055",
+    "title": "ramparts of ice",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 55
+  },
+  {
+    "id": "a060",
+    "title": "oshi no ko",
+    "category": "story",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 60
+  },
+  {
+    "id": "a061",
+    "title": "classroom of the elite",
+    "category": "story",
+    "progress": "finished",
+    "series": "ongoing",
+    "createdAt": 61
+  },
+  {
+    "id": "a067",
+    "title": "i want to eat your pancreas",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 67
+  }
+]
