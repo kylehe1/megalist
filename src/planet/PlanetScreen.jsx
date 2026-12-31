@@ -3,13 +3,14 @@ import { CATEGORIES, PROGRESS } from '../constants.js';
 import { describeItem } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
 import Star from '../ui/Star.jsx';
+import CommandBox from './CommandBox.jsx';
 
 const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 
 // The panel beside the planet: search, filters and the matching titles.
 // `matches` is already filtered and in order. `shared` is set when this is Kyle's list, which visitors can only look at.
 export default function PlanetScreen({
-  items, matches, query, status, category, selected, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onFavorite, onEdit, example, shared, onStart, onExample, searchRef,
+  items, matches, query, status, category, selected, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onFavorite, onEdit, onCommand, example, shared, onStart, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const searching = query.trim() !== '';
@@ -58,6 +59,8 @@ export default function PlanetScreen({
         onChange={(event) => onSearch(event.target.value)}
         onKeyDown={(event) => event.key === 'Escape' && onSearch('')}
       />
+
+      {items.length > 0 && !example && !shared && <CommandBox onCommand={onCommand} />}
 
       {example && (
         <div className="welcome">

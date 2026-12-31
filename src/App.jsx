@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readCommand } from './command.js';
 import exampleItems from './data/example.json';
 import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
@@ -114,6 +115,19 @@ export default function App() {
     if (status === 'favorites') keepFocus(); // the row may leave the list
   }
 
+  // A change typed in plain words. Shows the title afterwards, so it's clear which one changed.
+  function runCommand(text) {
+    const { item, changes, problem } = readCommand(items, text, selected);
+    if (problem) {
+      list.showMessage(problem);
+      return false;
+    }
+    list.update(item, changes);
+    setQuery('');
+    setSelectedId(item.id);
+    return true;
+  }
+
   function undo() {
     if (example) switchExample(false);
     list.undo();
@@ -168,6 +182,7 @@ export default function App() {
             onSelect={setSelectedId}
             onLand={landSearch}
             onFavorite={favorite}
+            onCommand={runCommand}
             onEdit={() => openList(selected.title)}
             example={example}
             shared={IS_SHARED_PAGE && shared}

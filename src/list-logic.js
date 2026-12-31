@@ -59,16 +59,18 @@ export function groupItems(items, groupBy, justAddedId = null) {
     .filter((group) => group.items.length > 0);
 }
 
+const seriesText = (series) => (series === 'unlikely' ? 'more is unlikely' : series && `series ${series}`);
+
 // The small second line of a selected row: "story · finished · series ongoing".
 export function describeItem({ category, progress, series }) {
-  const seriesText = series === 'unlikely' ? 'more is unlikely' : series && `series ${series}`;
-  return [category, progress, seriesText].filter(Boolean).join(' · ');
+  return [category, progress, seriesText(series)].filter(Boolean).join(' · ');
 }
 
 // What the toast says after an edit.
 export function describeChange(title, changes) {
   if (changes.progress) return `${title} is now ${changes.progress}`;
   if (changes.category) return `${title} moved to ${changes.category}`;
+  if (changes.series) return `${title}: ${seriesText(changes.series)}`;
   if ('favorite' in changes) return `${title} ${changes.favorite ? 'added to' : 'removed from'} favorites`;
   return `${title} updated`;
 }

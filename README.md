@@ -12,6 +12,7 @@ Instead of a plain list, it opens on a slowly turning planet made of dots. Every
 - **Drag the planet** to spin it, and click a bright dot to see which anime it is.
 - **Search for a title** and the planet turns to show you where it is. If it isn't there yet, pick a continent and watch it land.
 - **Press the star next to a title** to make it a favorite. It becomes a bigger, glowing star on the planet. Press it again to undo. The star button under the search box shows only your favorites.
+- **Type a change in your own words**, such as "blue box is finished", "change blue box to in progress" or "move blue box to story". It makes the change for you, and you can undo it. This works for one anime at a time, once it's on your list.
 
 ## The list
 

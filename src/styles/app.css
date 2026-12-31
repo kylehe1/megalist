@@ -225,6 +225,48 @@ a.switch-button {
   border-bottom: 4px solid var(--focus);
 }
 
+.command {
+  position: relative;
+  flex: none;
+  margin-top: 14px;
+}
+
+.command-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 48px 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--panel);
+  outline: 0;
+}
+
+.command-input:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.command-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.command-button:disabled {
+  background: transparent;
+  color: var(--text-muted);
+  cursor: default;
+}
+
 .panel-filters {
   margin-top: 16px;
 }
