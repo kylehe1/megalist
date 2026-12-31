@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { readCommand } from './command.js';
 import exampleItems from './data/example.json';
 import ListScreen from './list/ListScreen.jsx';
@@ -6,6 +6,7 @@ import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
 import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
+import PlanetMark from './ui/PlanetMark.jsx';
 import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
@@ -22,7 +23,8 @@ export default function App() {
   const items = IS_SHARED_PAGE ? shared.items ?? NO_ITEMS : example ? exampleItems : list.items;
   const [view, setView] = useState('planet'); // 'planet' | 'list'
   const onPlanet = view === 'planet';
-  const [editTitle, setEditTitle] = useState(''); // what the add input starts with
+  const [editId, setEditId] = useState(null); // the title the library opens on
+  const [drafts, setDrafts] = useState({}); // unsaved library edits, kept here so a look at the planet doesn't lose them
 
   // What the planet is showing. A search clears the filters, and a filter clears the search.
   const [query, setQuery] = useState('');
@@ -46,16 +48,16 @@ export default function App() {
   const counts = `${plural(items.length, 'title')} · ${finished} finished · ${plural(favorites, 'favorite')}`;
 
   const mainRef = useRef(null);
-  const inputRef = useRef(null); // the search box or the add input, whichever is showing
+  const searchRef = useRef(null);
 
-  // After switching views, start at the top with the main input focused. Not on first load.
+  // After switching views, start at the top. Not on first load. The library then moves focus itself.
   const skipInputFocus = useRef(false);
   const lastView = useRef(view);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (lastView.current === view) return;
     lastView.current = view;
     window.scrollTo(0, 0);
-    (skipInputFocus.current ? mainRef : inputRef).current.focus({ preventScroll: true });
+    if (view === 'planet') (skipInputFocus.current ? mainRef : searchRef).current.focus({ preventScroll: true });
     skipInputFocus.current = false;
   }, [view]);
 
@@ -106,7 +108,7 @@ export default function App() {
 
   function startOwn() {
     switchExample(false);
-    inputRef.current.focus();
+    searchRef.current.focus();
   }
 
   // A random planned title from what is showing.
@@ -118,8 +120,8 @@ export default function App() {
     else list.showMessage('Nothing planned to pick from here');
   }
 
-  function openList(title) {
-    setEditTitle(title);
+  function openList(id = null) {
+    setEditId(id);
     setView('list');
   }
 
@@ -136,11 +138,6 @@ export default function App() {
   // Adds the title I searched for and could not find.
   function landSearch(category) {
     showLanding(list.add({ title: query, category, progress: 'planned' }));
-    keepFocus();
-  }
-
-  function remove(item) {
-    list.remove(item);
     keepFocus();
   }
 
@@ -172,7 +169,7 @@ export default function App() {
   }
 
   return (
-    <div className="page">
+    <div className={onPlanet ? 'page' : 'page library'}>
       {/* Stays on the page behind the list view, so the planet comes back at the same angle. */}
       <PlanetCanvas
         data={{
@@ -192,13 +189,13 @@ export default function App() {
 
       <header className="header">
         <div className="brand">
-          <h1 className="wordmark">mega list</h1>
+          {onPlanet ? <h1 className="wordmark">mega list</h1> : <p className="wordmark"><PlanetMark /> mega list</p>}
           {!IS_SHARED_PAGE && <SecretNote />}
         </div>
         {IS_SHARED_PAGE ? (
           <a className="switch-button" href="/">Make my own</a>
         ) : (
-          <button type="button" className="switch-button" onClick={() => (example ? startOwn() : onPlanet ? openList('') : setView('planet'))}>
+          <button type="button" className={onPlanet ? 'switch-button' : 'library-back'} onClick={() => (example ? startOwn() : onPlanet ? openList() : setView('planet'))}>
             {example ? 'Start my own list' : onPlanet ? 'Add or edit' : 'Back to planet'}
           </button>
         )}
@@ -231,27 +228,28 @@ export default function App() {
             onUpdate={updateHere}
             onCommand={runCommand}
             onChoose={applyCommand}
-            onEdit={() => openList(selected.title)}
+            onEdit={() => openList(selected.id)}
             example={example}
             shared={IS_SHARED_PAGE && shared}
             onExample={() => {
               switchExample(true);
               keepFocus();
             }}
-            searchRef={inputRef}
+            searchRef={searchRef}
           />
         ) : (
           <ListScreen
             items={items}
             history={list.history}
-            editTitle={editTitle}
+            editId={editId}
+            drafts={drafts}
+            onDrafts={setDrafts}
             justAddedId={list.justAddedId}
             onAdd={list.add}
             onUpdate={list.update}
-            onRemove={remove}
+            onRemove={list.remove}
             onRestore={list.restore}
             onMessage={list.showMessage}
-            inputRef={inputRef}
           />
         )}
       </main>

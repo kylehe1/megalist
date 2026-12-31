@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import items from './data/anime.json';
 import {
-  cleanTitle, createItem, findExactly, describeItem, findByTitle, groupItems, listForPlanet, searchTitles,
+  cleanTitle, createItem, describeChange, describeItem, draftChanges, editDraft, findByTitle, findExactly, groupItems, listForPlanet, searchTitles,
 } from './list-logic.js';
 
 const titles = (list) => list.map((item) => item.title);
@@ -43,6 +43,11 @@ describe('createItem', () => {
 
   it('only keeps series for finished titles', () => {
     expect(createItem(items, { ...picks, progress: 'planned', title: 'new' }).series).toBe('');
+  });
+
+  it('can start as a favorite', () => {
+    expect(createItem(items, { ...picks, title: 'new', favorite: true }).favorite).toBe(true);
+    expect(createItem(items, { ...picks, title: 'new' })).not.toHaveProperty('favorite');
   });
 });
 
@@ -114,5 +119,24 @@ describe('searching the planet', () => {
     const waiting = listForPlanet(items, { status: 'waiting' });
     expect(titles(waiting)).toContain('solo leveling');
     expect(waiting.every((item) => item.progress === 'finished' && item.series === 'ongoing')).toBe(true);
+  });
+});
+
+describe('drafts', () => {
+  const item = { id: '1', title: 'blue box', category: 'romance', progress: 'planned', series: '' };
+  const draft = editDraft(item, editDraft(item, undefined, { progress: 'in progress' }), { category: 'story', favorite: true });
+
+  it('collect every edited field, for saving at once', () => {
+    expect(draftChanges(item, draft)).toEqual({ progress: 'in progress', category: 'story', favorite: true });
+    expect(describeChange(item, draftChanges(item, draft))).toBe('blue box updated');
+  });
+
+  it('are empty without edits, or after changing a field back', () => {
+    expect(draftChanges(item)).toEqual({});
+    expect(draftChanges(item, editDraft(item, editDraft(item, {}, { favorite: true }), { favorite: false }))).toEqual({});
+  });
+
+  it('ignore a field that was changed elsewhere meanwhile, and keep the rest', () => {
+    expect(draftChanges({ ...item, progress: 'finished' }, draft)).toEqual({ category: 'story', favorite: true });
   });
 });

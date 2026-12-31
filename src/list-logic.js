@@ -29,7 +29,7 @@ export function searchTitles(items, text) {
 }
 
 // Returns a complete new item, or null if the title is blank or already on the list.
-export function createItem(items, { title, category, progress, series = '' }) {
+export function createItem(items, { title, category, progress, series = '', favorite = false }) {
   const cleaned = cleanTitle(title);
   if (!cleaned || findByTitle(items, cleaned)) return null;
   return {
@@ -38,6 +38,7 @@ export function createItem(items, { title, category, progress, series = '' }) {
     category,
     progress,
     series: progress === 'finished' ? series : '',
+    ...(favorite && { favorite }),
     createdAt: Date.now(),
   };
 }
@@ -107,9 +108,28 @@ export function describeItem({ category, progress, series }) {
 // Says what an edit does, for the toast after it and for the choices before it. `item` is from before the edit.
 export function describeChange(item, changes) {
   const { title } = item;
+  if (Object.keys(changes).length > 1) return `${title} updated`;
   if (changes.progress) return `${title} · ${progressLabel(item.progress)} → ${progressLabel(changes.progress)}`;
   if (changes.category) return `${title} · ${item.category} → ${changes.category}`;
   if (changes.series) return `${title} · ${seriesText(changes.series)}`;
   if ('favorite' in changes) return `${title} ${changes.favorite ? 'added to' : 'removed from'} favorites`;
   return `${title} updated`;
+}
+
+// Unsaved edits to one title, as { field: [the value it had, the new value] }.
+const valueOf = (item, field) => (field === 'favorite' ? Boolean(item.favorite) : item[field]);
+
+export function editDraft(item, draft, changes) {
+  const edits = Object.entries(changes).map(([field, value]) => [field, [valueOf(item, field), value]]);
+  return { ...draft, ...Object.fromEntries(edits) };
+}
+
+// What saving the draft would change. An edit is ignored once its field has been changed some other way,
+// such as by a quick button, undo, a restored backup or another tab.
+export function draftChanges(item, draft = {}) {
+  return Object.fromEntries(
+    Object.entries(draft)
+      .filter(([field, [from, to]]) => from === valueOf(item, field) && to !== from)
+      .map(([field, [, to]]) => [field, to]),
+  );
 }

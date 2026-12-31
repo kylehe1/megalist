@@ -18,12 +18,13 @@ Instead of a plain list, it opens on a slowly turning planet made of dots. Every
 
 ## The list
 
-Press **Add or edit** to see everything as a simple list. There you can:
+Press **Add or edit** to open your library, with every title on one page. There you can:
 
-- add a new anime
-- mark one as planned, watching, finished or unreleased
-- note whether the series is still going, has ended, or is unlikely to continue
-- remove one, and undo it if you change your mind
+- **Search** for a title, and group the list by progress or by type
+- **Press a title** to change its progress, type or series status, or make it a favorite. Nothing changes until you press **Save changes**
+- **Press Add anime** to add a new one. To add several in a row, press Enter after each title
+- **Use the quick buttons** beside a title: Start when you begin watching, Finish when you're done, and It's out when it has been released
+- **Remove** a title, and undo it if you change your mind
 
 ## Good to know
 
@@ -33,4 +34,4 @@ mega list also remembers the date you start or finish something. Those dates sta
 
 Your changes are remembered on the device and browser you're using. They won't show up on your other devices, and clearing your browser's data erases them.
 
-To keep a copy, press **Download backup** at the bottom of the list. The site reminds you when your list gets long. **Restore backup** brings it back, on any device. It replaces whatever list is there.
+To keep a copy, press **Download backup** in your library. It's under the editor, or below the list on a phone. The site reminds you when your list gets long. **Restore backup** brings it back, on any device. It replaces whatever list is there.
