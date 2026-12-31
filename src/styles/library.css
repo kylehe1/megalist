@@ -560,7 +560,7 @@
 /* The same cutoff as the tighter panel beside the planet. */
 @media (min-width: 760px) and (max-height: 950px) {
   .library-screen {
-    margin-top: 44px;
+    margin-top: 46px;
   }
 }
 

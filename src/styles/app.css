@@ -773,14 +773,14 @@ h2.panel-label {
   text-decoration: underline;
 }
 
-/* Laptops: a slightly tighter panel, so more of the list shows. */
+/* Laptops: compact pieces with clear gaps between them, so more of the list shows. */
 @media (min-width: 760px) and (max-height: 950px) {
   .panel {
-    padding-top: 52px;
+    padding-top: 56px;
   }
 
   .panel-label {
-    font-size: 23px;
+    font-size: 21px;
     white-space: nowrap;
   }
 
@@ -789,15 +789,23 @@ h2.panel-label {
   }
 
   .command {
-    margin-top: 12px;
+    margin-top: 20px;
   }
 
   .panel-filters {
-    margin-top: 18px;
+    margin-top: 24px;
   }
 
   .panel-heading {
-    margin-top: 20px;
+    margin-top: 28px;
+  }
+
+  .title-row {
+    min-height: 40px;
+  }
+
+  .star-button {
+    height: 40px;
   }
 }
 
