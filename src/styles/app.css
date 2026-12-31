@@ -764,6 +764,51 @@ h2.panel-label {
   text-decoration: underline;
 }
 
+/* Laptops: everything beside the planet is slightly smaller, with the same gaps, so another title fits. */
+@media (min-width: 760px) and (max-height: 950px) {
+  .panel-label {
+    font-size: 25px;
+  }
+
+  .search-input {
+    height: 50px;
+    font-size: 19px;
+  }
+
+  .search-input:focus {
+    height: 52px;
+  }
+
+  .command-input {
+    height: 40px;
+    font-size: 15px;
+  }
+
+  .command-button {
+    height: 40px;
+  }
+
+  .panel .chip {
+    min-height: 33px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .panel-heading,
+  .title-group {
+    font-size: 13px;
+  }
+
+  .title-row {
+    min-height: 41px;
+    font-size: 15px;
+  }
+
+  .star-button {
+    height: 41px;
+  }
+}
+
 /* ---------- Phone. 760px is also where the planet engine switches layout. ---------- */
 
 @media (max-width: 759px) {
