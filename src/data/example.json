@@ -1,50 +1,344 @@
 [
   {
-    "id": "a003",
-    "title": "black clover",
+    "id": "example-1",
+    "title": "fullmetal alchemist: brotherhood",
     "category": "shonen",
     "progress": "finished",
-    "series": "ongoing",
+    "series": "ended",
+    "favorite": true,
+    "createdAt": 1
+  },
+  {
+    "id": "example-2",
+    "title": "hunter x hunter",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 2
+  },
+  {
+    "id": "example-3",
+    "title": "naruto",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ended",
     "createdAt": 3
   },
   {
-    "id": "a021",
+    "id": "example-4",
+    "title": "demon slayer",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 4
+  },
+  {
+    "id": "example-5",
+    "title": "haikyu!!",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 5
+  },
+  {
+    "id": "example-6",
+    "title": "mob psycho 100",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 6
+  },
+  {
+    "id": "example-7",
+    "title": "black clover",
+    "category": "shonen",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 7
+  },
+  {
+    "id": "example-8",
+    "title": "one piece",
+    "category": "shonen",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 8
+  },
+  {
+    "id": "example-9",
+    "title": "jujutsu kaisen",
+    "category": "shonen",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 9
+  },
+  {
+    "id": "example-10",
+    "title": "dandadan",
+    "category": "shonen",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 10
+  },
+  {
+    "id": "example-11",
+    "title": "kagurabachi",
+    "category": "shonen",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 11
+  },
+  {
+    "id": "example-12",
+    "title": "gokurakugai",
+    "category": "shonen",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 12
+  },
+  {
+    "id": "example-13",
+    "title": "horimiya",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "favorite": true,
+    "createdAt": 13
+  },
+  {
+    "id": "example-14",
+    "title": "your lie in april",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 14
+  },
+  {
+    "id": "example-15",
+    "title": "toradora!",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "createdAt": 15
+  },
+  {
+    "id": "example-16",
+    "title": "fruits basket",
+    "category": "romance",
+    "progress": "finished",
+    "series": "ended",
+    "favorite": true,
+    "createdAt": 16
+  },
+  {
+    "id": "example-17",
     "title": "love is war",
     "category": "romance",
     "progress": "finished",
-    "series": "ended",
+    "series": "",
+    "createdAt": 17
+  },
+  {
+    "id": "example-18",
+    "title": "my dress up darling",
+    "category": "romance",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 18
+  },
+  {
+    "id": "example-19",
+    "title": "blue box",
+    "category": "romance",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 19
+  },
+  {
+    "id": "example-20",
+    "title": "the fragrant flower blooms with dignity",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 20
+  },
+  {
+    "id": "example-21",
+    "title": "more than a married couple, but not lovers",
+    "category": "romance",
+    "progress": "planned",
+    "series": "",
     "createdAt": 21
   },
   {
-    "id": "a055",
-    "title": "ramparts of ice",
+    "id": "example-22",
+    "title": "momose akira's first love is a failure",
     "category": "romance",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 22
+  },
+  {
+    "id": "example-23",
+    "title": "fall in love, you false angels",
+    "category": "romance",
+    "progress": "unreleased",
+    "series": "",
+    "createdAt": 23
+  },
+  {
+    "id": "example-24",
+    "title": "frieren: beyond journey's end",
+    "category": "story",
+    "progress": "finished",
+    "series": "",
+    "favorite": true,
+    "createdAt": 24
+  },
+  {
+    "id": "example-25",
+    "title": "steins;gate",
+    "category": "story",
     "progress": "finished",
     "series": "ended",
-    "createdAt": 55
+    "createdAt": 25
   },
   {
-    "id": "a060",
-    "title": "oshi no ko",
+    "id": "example-26",
+    "title": "violet evergarden",
     "category": "story",
     "progress": "finished",
-    "series": "ongoing",
-    "createdAt": 60
+    "series": "ended",
+    "createdAt": 26
   },
   {
-    "id": "a061",
-    "title": "classroom of the elite",
+    "id": "example-27",
+    "title": "death note",
     "category": "story",
     "progress": "finished",
-    "series": "ongoing",
-    "createdAt": 61
+    "series": "ended",
+    "createdAt": 27
   },
   {
-    "id": "a067",
-    "title": "i want to eat your pancreas",
+    "id": "example-28",
+    "title": "cowboy bebop",
+    "category": "story",
+    "progress": "finished",
+    "series": "ended",
+    "favorite": true,
+    "createdAt": 28
+  },
+  {
+    "id": "example-29",
+    "title": "vinland saga",
+    "category": "story",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 29
+  },
+  {
+    "id": "example-30",
+    "title": "the apothecary diaries",
+    "category": "story",
+    "progress": "in progress",
+    "series": "",
+    "createdAt": 30
+  },
+  {
+    "id": "example-31",
+    "title": "monster",
+    "category": "story",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 31
+  },
+  {
+    "id": "example-32",
+    "title": "mushishi",
+    "category": "story",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 32
+  },
+  {
+    "id": "example-33",
+    "title": "odd taxi",
+    "category": "story",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 33
+  },
+  {
+    "id": "example-34",
+    "title": "your name",
     "category": "movies",
     "progress": "finished",
     "series": "",
-    "createdAt": 67
+    "favorite": true,
+    "createdAt": 34
+  },
+  {
+    "id": "example-35",
+    "title": "spirited away",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 35
+  },
+  {
+    "id": "example-36",
+    "title": "a silent voice",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 36
+  },
+  {
+    "id": "example-37",
+    "title": "weathering with you",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 37
+  },
+  {
+    "id": "example-38",
+    "title": "princess mononoke",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 38
+  },
+  {
+    "id": "example-39",
+    "title": "suzume",
+    "category": "movies",
+    "progress": "finished",
+    "series": "",
+    "createdAt": 39
+  },
+  {
+    "id": "example-40",
+    "title": "perfect blue",
+    "category": "movies",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 40
+  },
+  {
+    "id": "example-41",
+    "title": "paprika",
+    "category": "movies",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 41
+  },
+  {
+    "id": "example-42",
+    "title": "the girl who leapt through time",
+    "category": "movies",
+    "progress": "planned",
+    "series": "",
+    "createdAt": 42
   }
 ]
