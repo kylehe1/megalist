@@ -1,77 +1,43 @@
-/* The library: the list of titles and its editor. Every rule here starts from .library or a
-   library-/editor- class, so nothing reaches the planet. */
+/* The library: the list of titles and its editor. The page, header, headings, inputs and buttons are the
+   planet screen's own, from app.css. Every rule here starts from .library or a library-/editor- class,
+   so nothing reaches the planet. */
 
 .page.library {
-  --accent: #c2b5ff;
-  --muted: #a09fb9;
-  display: block;
   height: auto;
   min-height: 100vh;
-  padding: 0;
   overflow: visible; /* the editor sticks to the window */
-  background: radial-gradient(ellipse at 78% 18%, #13132677, transparent 52%), #060710;
-  color: #f3f3fd;
   color-scheme: dark;
-  font-size: 15px;
+  /* The same faint stars as behind the planet. */
+  background:
+    radial-gradient(1px 1px at 90px 130px, #ffffff50, transparent),
+    radial-gradient(1px 1px at 310px 420px, #ffffff38, transparent),
+    radial-gradient(1px 1px at 520px 60px, #ffffff45, transparent),
+    radial-gradient(1px 1px at 640px 330px, #ffffff30, transparent),
+    radial-gradient(1px 1px at 210px 560px, #ffffff40, transparent),
+    radial-gradient(1px 1px at 455px 250px, #ffffff28, transparent)
+    var(--bg);
+  background-size: 710px 630px;
 }
 
-.library :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.library :is(button, select):enabled:hover {
-  filter: brightness(1.2);
-}
-
-/* ---------- Header ---------- */
-
-.library .header {
-  height: 77px;
-  padding: 0 4.5%;
-  border-bottom: 1px solid #ffffff12;
-}
-
-.library .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-}
-
-.planet-mark {
-  width: 35px;
-  height: 35px;
-  color: var(--accent);
-}
-
-.library-back {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #cdccdf;
-  font-size: 14px;
-  font-weight: 500;
-  pointer-events: auto;
-}
-
+/* The heading and search start where they do beside the planet. */
 .library-screen {
   pointer-events: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 5.5%;
+  grid-template-columns: minmax(0, 1200px) minmax(0, 460px);
+  justify-content: space-between;
+  gap: 5%;
   align-items: start;
-  width: 91%;
-  max-width: 1180px;
-  margin: clamp(24px, 5.2vh, 65px) auto;
+  margin-top: calc(clamp(28px, 9vh, 96px) - 5px);
 }
 
 .icon {
   flex: none;
   width: 18px;
   height: 18px;
+}
+
+.library .marker {
+  flex: none;
 }
 
 /* ---------- The list ---------- */
@@ -84,28 +50,20 @@
 }
 
 .library-top {
-  gap: 10px;
+  gap: 12px;
+}
+
+.library-top h1 {
+  margin: 0;
+  white-space: nowrap;
 }
 
 .library .library-top h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(25px, 2.6vw, 36px);
-  font-weight: 400;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
   outline: 0; /* only focused by the page itself */
 }
 
-.library-top .library-primary {
-  margin-left: auto;
-}
-
 .library-count {
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: #191928;
-  color: #aaa7c3;
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -115,85 +73,71 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 44px;
+  gap: 6px;
+  min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--accent);
-  color: #161029;
-  font-weight: 700;
+  color: var(--bg);
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.library .library-primary:hover {
-  filter: brightness(1.07);
+.library-top .library-primary {
+  margin-left: auto;
 }
 
 .library-primary .icon {
-  width: 17px;
+  width: 16px;
   margin-left: -4px;
   stroke-width: 2.2;
 }
 
 .library-tools {
-  gap: 12px;
-  margin: 24px 0 28px;
-}
-
-.library-search,
-.library-group-by {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 45px;
-  padding: 0 14px;
-  border: 1px solid #292a3d;
-  border-radius: 11px;
-  background: #11121f;
-  color: #d1d1e4;
+  gap: 24px;
+  margin-bottom: 22px;
 }
 
 .library-search {
+  position: relative;
   flex: 1;
   min-width: 0;
-  color: var(--muted);
-}
-
-.library-search:focus-within {
-  border-color: var(--accent);
-}
-
-.library .library-search input {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding: 0 2px;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  outline: 0; /* the box around it changes color instead */
-}
-
-.library input::placeholder {
-  color: #9696b0;
 }
 
 .library-search kbd {
+  position: absolute;
+  top: 16px;
+  right: 0;
   padding: 2px 7px;
-  border: 1px solid #38384a;
+  border: 1px solid var(--line-strong);
   border-radius: 5px;
+  color: var(--text-muted);
   font: inherit;
   font-size: 12px;
 }
 
+/* The same shape as the filter buttons beside the planet. */
 .library-group-by {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   font-size: 14px;
+  font-weight: 500;
+}
+
+.library-group-by .icon {
+  width: 15px;
 }
 
 .library-group-by:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 /* The real dropdown lies on top, unseen. */
@@ -206,34 +150,35 @@
 }
 
 .library option {
-  background: #171827;
-  color: #f3f3fd;
+  background: var(--panel);
+  color: var(--text);
 }
 
 .library-group {
-  margin-bottom: 27px;
+  margin-bottom: 24px;
 }
 
 .library-group h2 {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
 }
 
 .library-group h2 button {
   display: flex;
   align-items: center;
   gap: 9px;
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .library-group h2 .icon {
   width: 15px;
-  color: #9493ac;
+  color: var(--text-muted);
 }
 
 .library-group h2 [aria-expanded='false'] .icon {
@@ -241,35 +186,33 @@
 }
 
 .library-group h2 span {
-  color: var(--muted);
+  color: var(--text-muted);
   font-family: var(--font-body);
   font-size: 14px;
   letter-spacing: 0;
 }
 
+/* Rows look and highlight like the ones beside the planet. */
 .library-row {
   position: relative;
   gap: 14px;
-  min-height: 56px;
-  padding: 0 12px 0 16px;
-  border: 1px solid transparent;
-  border-bottom-color: #1b1d2b;
+  min-height: 48px;
+  margin: 0 -10px;
+  padding: 0 4px 0 10px;
+  border-radius: 8px;
 }
 
-.library-row:hover,
-.library-row.just-added {
-  border-radius: 11px;
-  background: #11121f;
+.library-row:hover {
+  background: var(--row-hover);
 }
 
 .library-row.just-added {
-  border-color: #51466f;
+  background: var(--row-selected);
 }
 
 .library-row.active {
-  border-color: #51466f;
-  border-radius: 12px;
-  background: linear-gradient(105deg, #242038, #19192c);
+  background: color-mix(in srgb, var(--tint) 9%, var(--bg));
+  box-shadow: inset 2px 0 var(--tint);
 }
 
 .library-pick {
@@ -277,37 +220,33 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 15px 0;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
-  font-size: 16px;
-  font-weight: 500;
+  line-height: 1.3;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
-.library-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dot);
+.active .library-pick {
+  font-weight: 600;
 }
 
-.active .library-dot {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 14%, transparent), 0 0 14px var(--dot);
+.library-pick:focus-visible {
+  outline-offset: -2px;
 }
 
 .library-star {
   display: flex;
-  color: #f7d984;
 }
 
 .library-meta {
   flex: none;
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
 .library-quick,
@@ -318,24 +257,20 @@
   justify-content: center;
   border: 0;
   background: transparent;
+  color: var(--text-muted);
 }
 
 .library-quick {
-  gap: 6px;
-  padding: 9px;
-  color: #9999b3;
-  font-size: 13px;
-}
-
-.library-quick .icon {
-  width: 16px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 14px;
 }
 
 .library-arrow {
-  width: 24px;
+  width: 30px;
   height: 40px;
   padding: 0;
-  color: #696982;
 }
 
 .library-arrow .icon {
@@ -343,14 +278,14 @@
 }
 
 .library-quick:hover,
+.library-arrow:hover,
 .active :is(.library-quick, .library-arrow) {
-  color: var(--accent);
+  color: var(--text);
 }
 
 .library-empty {
   margin: 0 0 27px;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--text-muted);
 }
 
 /* ---------- The editor ---------- */
@@ -363,52 +298,51 @@
 .editor {
   position: relative;
   overflow: hidden;
-  border: 1px solid #303045;
-  border-radius: 22px;
-  background: #10111f;
-  box-shadow: 0 24px 65px #0003;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--panel);
 }
 
 .sky {
   display: block;
   width: 100%;
   height: clamp(114px, 18vh, 185px);
-  background: #0b0c18;
 }
 
 .editor-eyebrow {
   position: absolute;
-  top: 22px;
+  top: 20px;
   left: 24px;
-  color: #c0bbdd;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .editor-round {
   display: grid;
   flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
   padding: 0;
-  border: 1px solid #ffffff24;
-  border-radius: 50%;
-  background: #ffffff06;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-soft);
 }
 
 .editor-close {
   display: none;
 }
 
+.editor-round:hover,
 .editor-favorite[aria-pressed='true'] {
-  color: #f7d984;
+  color: var(--text);
 }
 
 .editor-content {
-  padding: 0 26px 24px;
+  padding: 0 24px 22px;
 }
 
 .editor-heading {
@@ -427,32 +361,32 @@
   min-width: 0;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: -0.045em;
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.editor-input,
-.editor-field select {
-  width: 100%;
-  height: 45px;
-  padding: 0 14px;
-  border: 1px solid #292a3d;
-  border-radius: 11px;
-  background: #171827;
-  color: #d1d1e4;
-  appearance: none;
-}
-
+/* Underlined, like the search. */
 .editor-input {
   display: block;
-  font-size: 18px;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  background: transparent;
+  font-size: 20px;
+}
+
+.library .editor-input:focus {
+  border-bottom-color: var(--accent);
+  outline: 0;
 }
 
 .editor-note {
-  color: #ffb5be;
+  color: var(--warn);
   font-size: 14px;
 }
 
@@ -464,14 +398,15 @@
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .editor-label {
   display: block;
-  margin: 22px 0 10px;
-  color: #aaaac3;
+  margin: 20px 0 8px;
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 500;
 }
@@ -483,32 +418,34 @@
   gap: 8px;
 }
 
+.editor-choice,
+.editor-field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 15px;
+  appearance: none;
+}
+
 .editor-choice {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 43px;
-  padding: 0 14px;
-  border: 1px solid #292a3d;
-  border-radius: 11px;
-  background: #171827;
-  color: #d1d1e4;
-  font-size: 14px;
+  gap: 9px;
+  font-weight: 500;
 }
 
 .editor-choice[aria-pressed='true'] {
-  border-color: #a993fc;
-  background: #292341;
-  color: #d2c6ff;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .editor-choice .icon-check {
   width: 15px;
   margin-left: auto;
-}
-
-.editor-fields {
-  gap: 14px;
 }
 
 .editor-field {
@@ -525,11 +462,11 @@
 }
 
 .editor-field .editor-category {
-  padding-left: 30px;
+  padding-left: 31px;
 }
 
 .editor-field .icon,
-.editor-field .library-dot {
+.editor-field .title-dot {
   position: absolute;
   z-index: 1;
   pointer-events: none;
@@ -537,12 +474,12 @@
 
 .editor-field .icon {
   right: 10px;
-  bottom: 13px;
+  bottom: 12px;
 }
 
-.editor-field .library-dot {
-  bottom: 18px;
-  left: 14px;
+.editor-field .title-dot {
+  bottom: 17px;
+  left: 13px;
 }
 
 .editor-actions {
@@ -550,25 +487,23 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid #292938;
+  margin-top: 22px;
 }
 
 .editor-quiet {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #b3afc6;
+  color: var(--text-soft);
   font-size: 14px;
 }
 
-.editor-remove:hover {
-  color: #ff91a6;
+.editor-quiet:hover {
+  color: var(--text);
 }
 
 .editor-actions .library-primary {
@@ -580,9 +515,9 @@
 
 .backup,
 .backup-reminder {
-  margin: 15px 0 0;
-  color: #9494ae;
-  font-size: 13px;
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
   line-height: 1.5;
   text-align: center;
 }
@@ -601,36 +536,33 @@
   color: inherit;
 }
 
+.backup button:hover {
+  color: var(--text);
+}
+
 .backup-reminder button {
   margin-right: 14px;
-  color: var(--accent);
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .backup-reminder button:last-child {
   margin-right: 0;
 }
 
-/* ---------- Toast ---------- */
-
 .library .toast {
-  bottom: 24px;
-  z-index: 10;
-  border: 1px solid #41415b;
-  border-radius: 14px;
-  background: #262639;
-  box-shadow: 0 10px 45px #000;
-  color: inherit;
-}
-
-.library .toast button {
-  padding: 0 10px;
-  background: transparent;
-  color: var(--accent);
-  font-weight: 700;
-  text-decoration: none;
+  z-index: 10; /* over the phone sheet */
 }
 
 /* ---------- Smaller screens ---------- */
+
+/* The same cutoff as the tighter panel beside the planet. */
+@media (min-width: 760px) and (max-height: 950px) {
+  .library-screen {
+    margin-top: 30px;
+  }
+}
 
 /* A short window can't show the whole editor, so it scrolls on its own. */
 @media (min-width: 760px) and (max-height: 760px) {
@@ -640,19 +572,22 @@
   }
 }
 
-@media (max-width: 950px) {
+@media (max-width: 1100px) {
   .library-screen {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 3%;
+    gap: 4%;
   }
 
   .library-row {
     gap: 4px;
   }
 
-  .library-group-by span,
-  .library-quick span {
+  .library-quick .marker {
     display: none;
+  }
+
+  .library-tools {
+    gap: 14px;
   }
 
   .editor-content {
@@ -660,7 +595,7 @@
   }
 
   .editor-choice {
-    padding: 0 8px;
+    padding: 0 10px;
   }
 
   .editor-actions {
@@ -676,27 +611,9 @@
 }
 
 @media (max-width: 759px) {
-  .library .header {
-    height: 63px;
-  }
-
-  .library .wordmark {
-    font-size: 18px;
-  }
-
   .library-screen {
     display: block;
-    margin: 25px auto;
-  }
-
-  .library .library-top h1 {
-    font-size: 24px;
-  }
-
-  .library-primary {
-    height: 41px;
-    padding: 0 13px;
-    font-size: 14px;
+    margin-top: 32px;
   }
 
   .library-count:not(.matching),
@@ -704,29 +621,9 @@
     display: none;
   }
 
-  .library-tools {
-    margin: 18px 0 22px;
-  }
-
   /* iPhones zoom the page in on anything smaller. */
-  .library input,
   .library select {
     font-size: 16px;
-  }
-
-  .library-row {
-    padding: 0 6px;
-  }
-
-  .library-row.active {
-    border-color: transparent;
-    border-bottom-color: #1b1d2b;
-    background: none;
-  }
-
-  .library-pick {
-    gap: 12px;
-    font-size: 15px;
   }
 
   .library-quick,
@@ -776,7 +673,8 @@
     max-height: 94%;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: 22px 22px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
   }
 
   .sky {
@@ -785,13 +683,13 @@
 
   .editor-close {
     position: absolute;
-    top: 12px;
-    right: 17px;
+    top: 8px;
+    right: 24px;
     display: grid;
   }
 
   .editor-content {
-    padding: 0 20px calc(26px + env(safe-area-inset-bottom));
+    padding: 0 24px calc(22px + env(safe-area-inset-bottom));
   }
 
   /* Out of the way of the sheet's buttons. */
@@ -799,22 +697,20 @@
     top: 14px;
     bottom: auto;
   }
-}
 
-@media (max-width: 759px) {
   /* The message on its own line, and both buttons under it. */
   .library .toast:has(.toast-see) .toast-message {
     flex-basis: 100%;
     margin-top: 6px;
-  }
-
-  .library .toast:has(.toast-see) button {
-    padding: 0 14px 0 0;
   }
 }
 
 @media (max-width: 370px) {
   .library-count.matching {
     display: none;
+  }
+
+  .library .switch-button {
+    padding: 0 12px;
   }
 }

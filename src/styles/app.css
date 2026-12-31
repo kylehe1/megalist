@@ -60,6 +60,52 @@ a.switch-button {
   text-decoration: none;
 }
 
+/* ---------- Switching views ---------- */
+
+/* The name and the button stay in place while everything else fades. */
+.wordmark {
+  view-transition-name: wordmark;
+}
+
+.header .switch-button {
+  view-transition-name: switch-button;
+}
+
+.planet {
+  view-transition-name: planet;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.22s;
+}
+
+/* The planet sinks back a little as the library opens, and comes forward again. */
+::view-transition-old(planet) {
+  animation-name: planet-leave;
+}
+
+::view-transition-new(planet) {
+  animation-name: planet-arrive;
+}
+
+@keyframes planet-leave {
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes planet-arrive {
+  from { opacity: 0; transform: scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* ---------- Page and header ---------- */
 
 .page {
@@ -126,7 +172,7 @@ a.switch-button {
   padding: 0 22px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--text);
+  background: var(--accent);
   color: var(--bg);
   font-weight: 600;
 }
@@ -167,8 +213,8 @@ a.switch-button {
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--chip-color, var(--text));
-  background: var(--chip-color, var(--text));
+  border-color: var(--chip-color, var(--accent));
+  background: var(--chip-color, var(--accent));
   color: var(--bg);
 }
 
@@ -255,7 +301,7 @@ h2.panel-label {
 .search-input:focus {
   height: 56px;
   margin-bottom: -2px;
-  border-bottom: 4px solid var(--focus);
+  border-bottom: 4px solid var(--accent);
 }
 
 .command {
@@ -280,8 +326,8 @@ h2.panel-label {
 }
 
 .command-input:focus {
-  border-bottom-color: var(--focus);
-  box-shadow: 0 1px var(--focus);
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
 }
 
 .command-help {

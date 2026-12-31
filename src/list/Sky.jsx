@@ -22,7 +22,7 @@ function draw(canvas, color) {
   const reach = r + h * 0.55;
 
   const glow = g.createRadialGradient(cx, cy, 0, cx, cy, reach);
-  glow.addColorStop(0, '#10111f');
+  glow.addColorStop(0, '#0E1426');
   glow.addColorStop((r - h * 0.4) / reach, '#141427');
   glow.addColorStop(r / reach, `${color}72`);
   glow.addColorStop(1, '#0a0b18');
@@ -68,8 +68,8 @@ function draw(canvas, color) {
   g.stroke();
 
   const fade = g.createLinearGradient(0, h * 0.54, 0, h);
-  fade.addColorStop(0, '#10111f00');
-  fade.addColorStop(1, '#10111f');
+  fade.addColorStop(0, '#0E142600');
+  fade.addColorStop(1, '#0E1426');
   g.fillStyle = fade;
   g.fillRect(0, 0, w, h);
 }

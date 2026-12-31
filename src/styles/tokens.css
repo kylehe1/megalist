@@ -11,7 +11,7 @@
   --text-soft: #C6CFE6;
   --text-muted: #A9B4D0;
   --placeholder: #97A3C2;
-  --focus: #7FA6FF;        /* input underline when focused */
+  --accent: #C2B5FF;       /* main buttons, what is chosen, and the underline of a focused input */
   --warn: #FFD9A0;         /* duplicate message */
 
   /* Named after the categories, so var(--${category}) works in components. */

@@ -1,4 +1,5 @@
 import { CATEGORIES, PROGRESS, progressLabel, SERIES } from '../constants.js';
+import Marker from '../ui/Marker.jsx';
 import Star from '../ui/Star.jsx';
 import Icon from './Icon.jsx';
 import Sky from './Sky.jsx';
@@ -52,7 +53,7 @@ export default function Editor({ adding, values, dirty, note, onChange, onSave, 
             const on = values.progress === progress;
             return (
               <button key={progress} type="button" className="editor-choice" aria-pressed={on} onClick={() => onChange({ progress })}>
-                <Icon name={progress} />
+                <Marker name={progress} />
                 {progressLabel(progress)}
                 {on && <Icon name="check" />}
               </button>
@@ -63,7 +64,7 @@ export default function Editor({ adding, values, dirty, note, onChange, onSave, 
         <div className="editor-fields">
           <label className="editor-field">
             <span className="editor-label">Category</span>
-            <span className="library-dot" style={{ '--dot': `var(--${values.category})` }} />
+            <span className="title-dot" style={{ background: `var(--${values.category})` }} />
             <select className="editor-category" value={values.category} onChange={(event) => onChange({ category: event.target.value })}>
               {CATEGORIES.map((category) => <option key={category}>{category}</option>)}
             </select>

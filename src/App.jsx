@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { readCommand } from './command.js';
 import exampleItems from './data/example.json';
 import ListScreen from './list/ListScreen.jsx';
@@ -6,12 +7,14 @@ import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
 import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
-import PlanetMark from './ui/PlanetMark.jsx';
 import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
 
 const NO_ITEMS = [];
+// Fades between the two views. Browsers without view transitions just switch.
+const fade = (change) => (document.startViewTransition ? document.startViewTransition(() => flushSync(change)) : change());
+
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export default function App() {
@@ -121,18 +124,22 @@ export default function App() {
   }
 
   function openList(id = null) {
-    setEditId(id);
-    setView('list');
+    fade(() => {
+      setEditId(id);
+      setView('list');
+    });
   }
 
   function seeOnPlanet(id) {
-    setQuery('');
-    setStatus('');
-    setCategory('');
-    showLanding(id);
     skipInputFocus.current = true; // a phone keyboard would cover the landing
-    setView('planet');
-    list.hideToast();
+    fade(() => {
+      setQuery('');
+      setStatus('');
+      setCategory('');
+      showLanding(id);
+      setView('planet');
+      list.hideToast();
+    });
   }
 
   // Adds the title I searched for and could not find.
@@ -189,13 +196,13 @@ export default function App() {
 
       <header className="header">
         <div className="brand">
-          {onPlanet ? <h1 className="wordmark">mega list</h1> : <p className="wordmark"><PlanetMark /> mega list</p>}
+          {onPlanet ? <h1 className="wordmark">mega list</h1> : <p className="wordmark">mega list</p>}
           {onPlanet && !IS_SHARED_PAGE && <SecretNote />}
         </div>
         {IS_SHARED_PAGE ? (
           <a className="switch-button" href="/">Make my own</a>
         ) : (
-          <button type="button" className={onPlanet ? 'switch-button' : 'library-back'} onClick={() => (example ? startOwn() : onPlanet ? openList() : setView('planet'))}>
+          <button type="button" className="switch-button" onClick={() => (example ? startOwn() : onPlanet ? openList() : fade(() => setView('planet')))}>
             {example ? 'Start my own list' : onPlanet ? 'Add or edit' : 'Back to planet'}
           </button>
         )}

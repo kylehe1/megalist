@@ -206,7 +206,7 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
     <div className="library-screen">
       <section className="library-list" aria-labelledby="library-heading" inert={sheet}>
         <div className="library-top">
-          <h1 id="library-heading" tabIndex={-1}>my library</h1>
+          <h1 id="library-heading" className="panel-label" tabIndex={-1}>my library</h1>
           <span className={query ? 'library-count matching' : 'library-count'} role="status">
             {query ? `${shown.length} matching` : <>{items.length}<span className="visually-hidden"> titles</span></>}
           </span>
@@ -215,11 +215,11 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
 
         <div className="library-tools">
           <label className="library-search">
-            <Icon name="search" />
             <input
               id="library-search"
               type="search"
-              placeholder="Search your list"
+              className="search-input"
+              placeholder="search"
               aria-label="Search your list"
               aria-keyshortcuts="/"
               autoComplete="off"
@@ -237,7 +237,6 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
             <kbd aria-hidden="true">/</kbd>
           </label>
           <label className="library-group-by">
-            <Icon name="group" />
             <span>By {prefs.groupBy}</span>
             <Icon name="down" />
             <select aria-label="Group by" value={prefs.groupBy} onChange={(event) => changePrefs({ groupBy: event.target.value })}>
