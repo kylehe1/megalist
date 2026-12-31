@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import items from './data/anime.json';
 import {
-  cleanTitle, createItem, describeItem, findByTitle, groupItems, listForPlanet, searchTitles,
+  cleanTitle, createItem, findExactly, describeItem, findByTitle, groupItems, listForPlanet, searchTitles,
 } from './list-logic.js';
 
 const titles = (list) => list.map((item) => item.title);
@@ -92,4 +92,27 @@ it('describes a title in one line', () => {
   expect(describeItem(findByTitle(items, "frieren: beyond journey's end"))).toBe('story · finished · series ongoing');
   expect(describeItem(findByTitle(items, 'engage kiss'))).toBe('romance · finished · more is unlikely');
   expect(describeItem(findByTitle(items, 'kagurabachi'))).toBe('shonen · unreleased');
+});
+
+describe('searching the planet', () => {
+  const search = (query) => titles(listForPlanet(items, { query }));
+
+  it('forgives punctuation, typos and initials', () => {
+    expect(search('hells paradise')).toEqual(["hell's paradise"]);
+    expect(search('jujutsu kaisne')).toEqual(['jujutsu kaisen']);
+    expect(search('mha')).toEqual(['my hero academia', 'my hero academia: vigilantes']);
+    expect(search('naruto')).toEqual([]);
+  });
+
+  it('only guesses when nothing contains the words', () => {
+    expect(search('blue')).toEqual(['blue box', 'blue lock']);
+    expect(findExactly(items, 'blie box')).toEqual([]);
+    expect(search('blie box')).toEqual(['blue box']);
+  });
+
+  it('finds finished titles with more to come', () => {
+    const waiting = listForPlanet(items, { status: 'waiting' });
+    expect(titles(waiting)).toContain('solo leveling');
+    expect(waiting.every((item) => item.progress === 'finished' && item.series === 'ongoing')).toBe(true);
+  });
 });

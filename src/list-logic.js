@@ -5,6 +5,19 @@ export function cleanTitle(text) {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+// Without punctuation, for comparing what someone typed with a title.
+export const simplify = (text) =>
+  text.toLowerCase().replace(/['’‘]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// True if b is a with at most one letter added, left out, replaced, or swapped with its neighbour.
+export function almostSame(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+
 export function findByTitle(items, title) {
   const wanted = cleanTitle(title);
   return items.find((item) => item.title === wanted);
@@ -32,18 +45,43 @@ export function createItem(items, { title, category, progress, series = '' }) {
 const byTitle = (a, b) => a.title.localeCompare(b.title);
 const byProgress = (a, b) => PROGRESS.indexOf(a.progress) - PROGRESS.indexOf(b.progress);
 
-// The rows beside the planet. `status` is a progress or 'favorites', and can be combined
+// 'waiting' is what I finished of a series that is still going.
+export function hasStatus(item, status) {
+  if (!status) return true;
+  if (status === 'favorites') return Boolean(item.favorite);
+  if (status === 'waiting') return item.progress === 'finished' && item.series === 'ongoing';
+  return item.progress === status;
+}
+
+// Titles that contain the search, whatever the punctuation.
+export function findExactly(items, query) {
+  const [wanted, simple] = [cleanTitle(query), simplify(query)];
+  return items.filter(({ title }) => title.includes(wanted) || (simple && simplify(title).includes(simple)));
+}
+
+// For when nothing contains it: small typos, unfinished words in any order, or initials such as mha.
+function findNearly(items, query) {
+  const wanted = simplify(query);
+  if (wanted.length < 3) return [];
+  return items.filter(({ title }) => {
+    const words = simplify(title).split(' ');
+    return words.map((word) => word[0]).join('').startsWith(wanted) ||
+      wanted.split(' ').every((part) => words.some((word) => word.startsWith(part) || (part.length > 3 && almostSame(part, word))));
+  });
+}
+
+// The rows beside the planet. `status` is a progress, 'favorites' or 'waiting', and can be combined
 // with a category. A search wins over both.
 // The first row of a search is also its best match.
 export function listForPlanet(items, { query = '', status = '', category = '' }) {
   const wanted = cleanTitle(query);
   if (wanted) {
     const startsWithIt = (item) => Number(item.title.startsWith(wanted));
-    return searchTitles(items, wanted).sort((a, b) => startsWithIt(b) - startsWithIt(a) || byTitle(a, b));
+    const found = findExactly(items, query);
+    return (found.length ? found : findNearly(items, query)).sort((a, b) => startsWithIt(b) - startsWithIt(a) || byTitle(a, b));
   }
   const shown = items.filter((item) =>
-    (!category || item.category === category) &&
-    (!status || (status === 'favorites' ? item.favorite : item.progress === status)));
+    (!category || item.category === category) && hasStatus(item, status));
   return shown.sort((a, b) => byProgress(a, b) || byTitle(a, b));
 }
 

@@ -1,5 +1,5 @@
 import { PROGRESS, progressLabel } from './constants.js';
-import { seriesText } from './list-logic.js';
+import { almostSame, seriesText, simplify } from './list-logic.js';
 
 // Understands one typed change, such as "change blue box to finished". No React and no AI in here.
 
@@ -28,9 +28,6 @@ const TIMES = ['right now', 'at the moment', 'currently', 'these days', 'today',
 const THIS = new Set(['', 'this', 'it', 'that', 'this one', 'that one', 'this show', 'this anime', 'this title']);
 const NOT = /(^| )(not|dont|didnt|isnt|wasnt|havent|hasnt|never)(?= )/;
 
-const simplify = (text) =>
-  text.toLowerCase().replace(/['’‘]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-
 // Every way to leave out small words at both ends, longest first. The last one has none left.
 function trims(text) {
   const words = text ? text.split(' ') : [];
@@ -47,15 +44,6 @@ function trims(text) {
     cut = time ? time.split(' ').length : Number(AFTER.has(words[end - 1]));
   }
   return out;
-}
-
-// True if b is a with at most one letter added, left out, replaced, or swapped with its neighbour.
-function almostSame(a, b) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) ||
-    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
 }
 
 // The titles this could mean: the exact title, else titles with these words in a row, else titles with
