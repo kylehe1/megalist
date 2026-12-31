@@ -190,7 +190,7 @@ export default function App() {
       <header className="header">
         <div className="brand">
           {onPlanet ? <h1 className="wordmark">mega list</h1> : <p className="wordmark"><PlanetMark /> mega list</p>}
-          {!IS_SHARED_PAGE && <SecretNote />}
+          {onPlanet && !IS_SHARED_PAGE && <SecretNote />}
         </div>
         {IS_SHARED_PAGE ? (
           <a className="switch-button" href="/">Make my own</a>
