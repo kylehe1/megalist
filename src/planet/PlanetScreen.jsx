@@ -110,7 +110,7 @@ export default function PlanetScreen({
       </div>
 
       {items.length > 0 && !readOnly && (
-        <CommandBox items={items} selected={selected} onCommand={onCommand} onChoose={onChoose} />
+        <CommandBox onCommand={onCommand} onChoose={onChoose} />
       )}
 
       {example && <p className="intro">This is an example, so nothing here is saved. Your own list starts empty.</p>}

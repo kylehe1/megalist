@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exampleCommands, readCommand } from './command.js';
+import { exampleCommand, readCommand } from './command.js';
 import items from './data/anime.json';
 
 const read = (text, selected) => {
@@ -65,13 +65,11 @@ describe('readCommand', () => {
     }
   });
 
-  it('gives examples that work', () => {
+  it('gives an example that works', () => {
     for (const selected of [undefined, hyouka]) {
-      const examples = exampleCommands(items, selected);
-      expect(examples).toHaveLength(3);
-      for (const text of examples) expect(readCommand(items, text, selected).changes).toBeDefined();
+      expect(readCommand(items, exampleCommand(items, selected), selected).changes).toBeDefined();
     }
-    expect(exampleCommands([])).toEqual([]);
+    expect(exampleCommand([])).toBeNull();
   });
 
   it('knows what "this" is', () => {

@@ -97,16 +97,12 @@ function alreadyText({ title }, { field, value }) {
 
 const shortest = (items) => items.reduce((best, item) => (!best || item.title.length < best.title.length ? item : best), null);
 
-// Three commands that would work right now, with a title from this list.
-export function exampleCommands(items, selected) {
+// A command that would work right now, with a title from this list.
+export function exampleCommand(items, selected) {
   const item = selected ?? shortest(items.filter(({ progress }) => progress === 'in progress')) ?? shortest(items);
-  if (!item) return [];
+  if (!item) return null;
   const name = selected ? 'this' : item.title;
-  return [
-    item.progress === 'in progress' ? `finished ${name}` : `watching ${name}`,
-    `move ${name} to ${item.category === 'story' ? 'romance' : 'story'}`,
-    `${item.favorite ? 'unfavorite' : 'favorite'} ${name}`,
-  ];
+  return item.progress === 'in progress' ? `finished ${name}` : `watching ${name}`;
 }
 
 // Returns { item, changes }, or { problem, choices } when it can't be sure. `selected` is what "this" means.
@@ -122,7 +118,7 @@ export function readCommand(items, text, selected) {
       .map((item) => ({ item, changes: { [reading.field]: reading.value }, same: isSame(item, reading) }))
       .sort((a, b) => a.same - b.same || a.item.title.localeCompare(b.item.title)),
   });
-  const [example] = exampleCommands(items, selected);
+  const example = exampleCommand(items, selected);
   if (!options.length && !NOT.test(command)) return { problem: `Say what to change, such as "${example}".`, choices: [] };
 
   let unsure = null;

@@ -10,7 +10,7 @@ export default function Editor({ adding, values, dirty, note, onChange, onSave, 
   return (
     <aside className="editor" aria-label={adding ? 'New anime' : 'Edit anime'}>
       <Sky category={values.category} />
-      <div className="editor-eyebrow">{adding ? 'New anime' : 'Edit anime'}</div>
+      <div className="editor-eyebrow">{adding ? 'New anime' : 'Edit'}</div>
       <button type="button" className="editor-round editor-close" aria-label="Close editor" onClick={onClose}>
         <Icon name="close" />
       </button>

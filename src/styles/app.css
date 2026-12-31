@@ -305,11 +305,6 @@ h2.panel-label {
   line-height: 1.35;
 }
 
-.command-help b {
-  color: var(--text);
-  font-weight: 600;
-}
-
 .command-help button {
   display: block;
   width: 100%;
