@@ -69,10 +69,8 @@ a.switch-button {
 
 .header .switch-button {
   view-transition-name: switch-button;
-}
-
-.planet {
-  view-transition-name: planet;
+  min-width: 148px; /* the same size in both views */
+  justify-content: center;
 }
 
 ::view-transition-group(*),
@@ -81,21 +79,14 @@ a.switch-button {
   animation-duration: 0.22s;
 }
 
-/* The planet sinks back a little as the library opens, and comes forward again. */
-::view-transition-old(planet) {
-  animation-name: planet-leave;
+/* The view being left sinks back a little as it fades, whichever way I go. */
+::view-transition-old(root) {
+  animation-name: view-leave;
+  mix-blend-mode: plus-lighter; /* keeps the middle of the fade from going dark */
 }
 
-::view-transition-new(planet) {
-  animation-name: planet-arrive;
-}
-
-@keyframes planet-leave {
+@keyframes view-leave {
   to { opacity: 0; transform: scale(0.96); }
-}
-
-@keyframes planet-arrive {
-  from { opacity: 0; transform: scale(0.96); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -773,42 +764,6 @@ h2.panel-label {
   text-decoration: underline;
 }
 
-/* Laptops: compact pieces with clear gaps between them, so more of the list shows. */
-@media (min-width: 760px) and (max-height: 950px) {
-  .panel {
-    padding-top: 56px;
-  }
-
-  .panel-label {
-    font-size: 21px;
-    white-space: nowrap;
-  }
-
-  .search {
-    margin-top: 14px;
-  }
-
-  .command {
-    margin-top: 20px;
-  }
-
-  .panel-filters {
-    margin-top: 24px;
-  }
-
-  .panel-heading {
-    margin-top: 28px;
-  }
-
-  .title-row {
-    min-height: 40px;
-  }
-
-  .star-button {
-    height: 40px;
-  }
-}
-
 /* ---------- Phone. 760px is also where the planet engine switches layout. ---------- */
 
 @media (max-width: 759px) {
@@ -938,5 +893,12 @@ h2.panel-label {
 
   .toast {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 370px) {
+  .header .switch-button {
+    min-width: 128px;
+    padding: 0 12px;
   }
 }
