@@ -1,4 +1,4 @@
-import { CATEGORIES, PROGRESS, SERIES } from '../constants.js';
+import { CATEGORIES, PROGRESS, progressLabel, SERIES } from '../constants.js';
 
 // The quick button moves a title one step forward. Finished titles have nowhere to go.
 const NEXT_STEP = {
@@ -15,7 +15,7 @@ export default function AnimeTable({ name, items, justAddedId, onUpdate, onRemov
       <thead>
         <tr>
           <th scope="col" className="col-title">
-            <span className="group-name" style={{ color }}>{name} {items.length}</span>
+            <span className="group-name" style={{ color }}>{progressLabel(name)} {items.length}</span>
           </th>
           <th scope="col" className="col-category">Category</th>
           <th scope="col" className="col-progress">Progress</th>
@@ -56,7 +56,7 @@ function Row({ item, justAdded, onUpdate, onRemove }) {
           value={item.progress}
           onChange={(event) => onUpdate(item, { progress: event.target.value })}
         >
-          {PROGRESS.map((progress) => <option key={progress}>{progress}</option>)}
+          {PROGRESS.map((progress) => <option key={progress} value={progress}>{progressLabel(progress)}</option>)}
         </select>
       </td>
       <td>

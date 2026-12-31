@@ -26,7 +26,7 @@ export function listReducer(state, action) {
     case 'update': {
       const { item, changes } = action;
       const items = state.items.map((other) => (other.id === item.id ? { ...other, ...changes } : other));
-      return change(items, describeChange(item.title, changes));
+      return change(items, describeChange(item, changes));
     }
     case 'remove':
       return change(state.items.filter((item) => item.id !== action.item.id), `Removed ${action.item.title}`);

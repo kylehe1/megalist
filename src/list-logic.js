@@ -1,5 +1,5 @@
 // Pure functions for working with the list. No React and no saving in here.
-import { CATEGORIES, PROGRESS } from './constants.js';
+import { CATEGORIES, PROGRESS, progressLabel } from './constants.js';
 
 export function cleanTitle(text) {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -59,18 +59,19 @@ export function groupItems(items, groupBy, justAddedId = null) {
     .filter((group) => group.items.length > 0);
 }
 
-const seriesText = (series) => (series === 'unlikely' ? 'more is unlikely' : series && `series ${series}`);
+export const seriesText = (series) => (series === 'unlikely' ? 'more is unlikely' : series && `series ${series}`);
 
 // The small second line of a selected row: "story · finished · series ongoing".
 export function describeItem({ category, progress, series }) {
-  return [category, progress, seriesText(series)].filter(Boolean).join(' · ');
+  return [category, progressLabel(progress), seriesText(series)].filter(Boolean).join(' · ');
 }
 
-// What the toast says after an edit.
-export function describeChange(title, changes) {
-  if (changes.progress) return `${title} is now ${changes.progress}`;
-  if (changes.category) return `${title} moved to ${changes.category}`;
-  if (changes.series) return `${title}: ${seriesText(changes.series)}`;
+// Says what an edit does, for the toast after it and for the choices before it. `item` is from before the edit.
+export function describeChange(item, changes) {
+  const { title } = item;
+  if (changes.progress) return `${title} · ${progressLabel(item.progress)} → ${progressLabel(changes.progress)}`;
+  if (changes.category) return `${title} · ${item.category} → ${changes.category}`;
+  if (changes.series) return `${title} · ${seriesText(changes.series)}`;
   if ('favorite' in changes) return `${title} ${changes.favorite ? 'added to' : 'removed from'} favorites`;
   return `${title} updated`;
 }

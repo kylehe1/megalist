@@ -36,8 +36,7 @@ input::placeholder {
 }
 
 /* Read by screen readers, not shown. */
-.visually-hidden,
-.category-keys:not(:focus-within) {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -193,6 +192,9 @@ a.switch-button {
 }
 
 .panel button,
+.legend button,
+.help,
+.details,
 .panel input,
 .title-list {
   pointer-events: auto;
@@ -206,11 +208,35 @@ a.switch-button {
   letter-spacing: -0.03em;
 }
 
-.search-input {
+.intro {
+  margin: 12px 0 0;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.search {
+  position: relative;
   flex: none;
+  margin-top: 20px;
+}
+
+.search-clear {
+  position: absolute;
+  top: 5px;
+  right: -8px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.search-input {
+  display: block;
   width: 100%;
   height: 54px;
-  margin-top: 20px;
+  padding: 0 48px 0 0;
   border: 0;
   border-bottom: 2px solid var(--text);
   background: transparent;
@@ -241,9 +267,65 @@ a.switch-button {
   outline: 0;
 }
 
+.command-input,
+.search-input {
+  text-overflow: ellipsis;
+}
+
 .command-input:focus {
   border-color: var(--focus);
   box-shadow: 0 0 0 1px var(--focus);
+}
+
+.command-help {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 3; /* above the search box, which sticks on phones */
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 15px;
+  pointer-events: auto;
+}
+
+.command-help p {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--text-soft);
+  line-height: 1.35;
+}
+
+.command-help b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.command-help button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.command-help button:hover:enabled {
+  background: var(--row-selected);
+}
+
+.command-help button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.command-help :focus-visible {
+  outline-offset: -2px;
 }
 
 .command-button {
@@ -279,16 +361,7 @@ a.switch-button {
 
 .panel .chip svg {
   vertical-align: -2px;
-}
-
-/* Only shown while one of them has keyboard focus, on top of the heading so nothing moves. */
-.category-keys {
-  position: absolute;
-  top: -10px;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  background: var(--bg);
+  margin-right: 1px;
 }
 
 .panel-heading {
@@ -324,8 +397,27 @@ a.switch-button {
   overflow-y: auto;
 }
 
+.title-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 10px 6px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .title-item {
   position: relative;
+  border-radius: 8px;
+}
+
+/* A bar at the edge as well as the tint, so it doesn't depend on seeing the color. */
+.title-item.on {
+  background: color-mix(in srgb, var(--tint) 9%, var(--bg));
+  box-shadow: inset 2px 0 var(--tint);
 }
 
 .title-row {
@@ -340,14 +432,20 @@ a.switch-button {
   background: transparent;
   line-height: 1.3;
   text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.title-row > span:last-child {
+  min-width: 0;
 }
 
 .title-row:hover {
   background: var(--row-hover);
 }
 
-.title-row[aria-pressed='true'] {
-  background: var(--row-selected);
+.on > .title-row {
+  background: transparent;
+  font-weight: 600;
 }
 
 /* Drawn inside the row, because the scrolling list would cut it off. */
@@ -364,7 +462,7 @@ a.switch-button {
   display: grid;
   place-items: center;
   width: 44px;
-  height: 100%;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -390,11 +488,175 @@ a.switch-button {
   border-radius: 50%;
 }
 
-.title-details {
+.title-hint {
   display: block;
+  font-weight: 400;
   margin-top: 3px;
   font-size: 14px;
   color: var(--text-soft);
+}
+
+.details {
+  padding: 0 10px 8px 31px; /* lined up with the title */
+}
+
+.details p {
+  margin: 0 0 10px;
+  color: var(--text-soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.details .details-title,
+.details .details-favorite {
+  display: none; /* the row already has these */
+}
+
+.details-actions {
+  display: flex;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.details-actions button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Under the planet ---------- */
+
+.legend {
+  position: absolute;
+  bottom: -14px;
+  left: calc(64.5vw - 34px); /* where the engine puts the planet */
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.legend-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.legend-button:hover {
+  color: var(--text);
+}
+
+.legend-button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+/* Keeps its place, so nothing moves when it appears. */
+.legend-count {
+  opacity: 0;
+  color: var(--text-muted);
+}
+
+.legend-button:is(:hover, :focus-visible, [aria-pressed='true']) .legend-count {
+  opacity: 1;
+}
+
+.help-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  text-shadow: 0 0 6px var(--bg), 0 0 6px var(--bg);
+}
+
+.for-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+
+  .for-touch {
+    display: inline;
+  }
+}
+
+.help {
+  width: min(380px, 100vw - 40px);
+  padding: 22px 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.help h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.help ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help li {
+  display: flex;
+  gap: 10px;
+}
+
+.help li svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--text);
+}
+
+.help b {
+  margin-right: 4px;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .edit-button {
@@ -414,7 +676,9 @@ a.switch-button {
 }
 
 .welcome p {
-  margin: 0 0 14px;
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -730,12 +994,21 @@ a.switch-button {
   text-decoration: underline;
 }
 
+/* Clear of the buttons under the planet. */
+@media (min-width: 760px) {
+  .page:has(.legend) .toast {
+    bottom: 62px;
+  }
+}
+
 /* ---------- Phone. 760px is also where the planet engine switches layout. ---------- */
 
 @media (max-width: 759px) {
   .page {
     height: auto;
     min-height: 100vh;
+    padding: 26px 24px 28px;
+    overflow: clip; /* unlike hidden, this lets the search box stick */
   }
 
   /* One screen tall instead of the whole page, which would be a huge canvas to redraw. */
@@ -748,9 +1021,131 @@ a.switch-button {
     width: 140px;
   }
 
+  /* The planet is above these. It shrinks while searching, so results stay above the keyboard. */
+  .legend {
+    position: static;
+    margin-top: 306px;
+    transform: none;
+  }
+
+  .legend:has(+ .searching) {
+    display: none;
+  }
+
+  .legend-row {
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    margin: 0 -8px;
+  }
+
+  .legend-button {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .legend-button .legend-count {
+    display: none;
+  }
+
+  .help-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hint {
+    position: static;
+  }
+
   .panel {
     width: auto;
-    padding-top: 400px;
+    padding-top: 14px;
+  }
+
+  .panel.searching {
+    padding-top: 152px;
+  }
+
+  .panel-label {
+    font-size: 21px;
+  }
+
+  .search {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 4px -24px 0;
+    padding: 0 24px;
+    background: var(--bg);
+  }
+
+  .search-clear {
+    right: 16px;
+  }
+
+  .title-group {
+    position: static;
+  }
+
+  /* One row that scrolls sideways. */
+  .panel-filters {
+    flex: none;
+    flex-wrap: nowrap;
+    margin: 12px -24px 0;
+    padding: 0 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .panel-filters .chip {
+    flex: none;
+  }
+
+  .panel-heading {
+    margin-top: 16px;
+  }
+
+  /* The selected title becomes a sheet at the bottom of the screen. */
+  .details {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    max-height: 50vh;
+    padding: 16px 24px calc(10px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-top: 2px solid var(--tint);
+    border-radius: 18px 18px 0 0;
+    background: var(--panel);
+  }
+
+  .details .details-title {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .details .details-favorite {
+    display: block;
+  }
+
+  .details-actions button,
+  .command-help button {
+    min-height: 44px;
+  }
+
+  .page:has(.details) {
+    padding-bottom: 260px;
+  }
+
+  .page:has(.details) .toast {
+    top: 14px;
+    bottom: auto;
+    z-index: 5;
   }
 
   .title-list {

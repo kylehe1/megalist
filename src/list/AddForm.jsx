@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CATEGORIES, SERIES } from '../constants.js';
+import { CATEGORIES, progressLabel, SERIES } from '../constants.js';
 import { cleanTitle } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
 
@@ -47,7 +47,7 @@ export default function AddForm({ text, onText, duplicate, picks, onPick, onAdd,
         <div className="chips" role="group" aria-label="Progress">
           {PROGRESS_CHOICES.map((progress) => (
             <Chip key={progress} on={picks.progress === progress} onClick={() => onPick({ progress })}>
-              {progress}
+              {progressLabel(progress)}
             </Chip>
           ))}
         </div>
@@ -64,7 +64,7 @@ export default function AddForm({ text, onText, duplicate, picks, onPick, onAdd,
 
       <div role="status">
         {duplicate && (
-          <p className="add-note">Already on your list as {duplicate.progress}. You can change it below.</p>
+          <p className="add-note">Already on your list as {progressLabel(duplicate.progress)}. You can change it below.</p>
         )}
       </div>
     </form>

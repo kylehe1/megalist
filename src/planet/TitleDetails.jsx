@@ -1,0 +1,34 @@
+import { PROGRESS, progressLabel } from '../constants.js';
+import { describeItem } from '../list-logic.js';
+import Chip from '../ui/Chip.jsx';
+
+// What opens under a selected title. On a phone it is a sheet at the bottom of the screen instead.
+// Without onUpdate it only informs.
+export default function TitleDetails({ item, onUpdate, onEdit, onClose }) {
+  return (
+    <div className="details" role="group" aria-label={`About ${item.title}`}>
+      <p className="details-title">{item.title}</p>
+      <p className="details-text">{describeItem(item)}{item.favorite && ' · favorite'}</p>
+      {onUpdate && (
+        <div className="chips" role="group" aria-label="Progress">
+          {PROGRESS.map((progress) => (
+            <Chip key={progress} on={item.progress === progress} onClick={() => item.progress !== progress && onUpdate(item, { progress })}>
+              {progressLabel(progress)}
+            </Chip>
+          ))}
+        </div>
+      )}
+      <div className="details-actions">
+        {onUpdate && (
+          <>
+            <button type="button" className="details-favorite" onClick={() => onUpdate(item, { favorite: !item.favorite })}>
+              {item.favorite ? 'Remove favorite' : 'Favorite'}
+            </button>
+            <button type="button" onClick={onEdit}>Edit title</button>
+          </>
+        )}
+        <button type="button" onClick={onClose}>Close</button>
+      </div>
+    </div>
+  );
+}

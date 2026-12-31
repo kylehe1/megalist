@@ -6,6 +6,7 @@ import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
 import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
+import { loadHintSeen, saveHintSeen } from './storage.js';
 import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
@@ -28,6 +29,8 @@ export default function App() {
   const [status, setStatus] = useState('');
   const [category, setCategory] = useState(''); // the only continent lit up, or '' for all
   const [selectedId, setSelectedId] = useState(null);
+  const [picked, setPicked] = useState(false); // false while the selected title is only a search's best match
+  const [hint, setHint] = useState(() => !loadHintSeen());
   const [landing, setLanding] = useState(null); // { id } of a title to drop onto the planet
   const selected = items.find((item) => item.id === selectedId); // undefined once it is removed
 
@@ -48,29 +51,48 @@ export default function App() {
   // For clicks that make their own button disappear: keep keyboard focus nearby.
   const keepFocus = () => mainRef.current.focus({ preventScroll: true });
 
+  function select(id) {
+    setSelectedId(id);
+    setPicked(id != null);
+  }
+
+  // Once the planet has been used, the hint under it has done its job.
+  function hideHint() {
+    if (!hint) return;
+    setHint(false);
+    saveHintSeen();
+  }
+
+  function selectOnPlanet(id) {
+    if (id != null) hideHint();
+    select(id);
+  }
+
   function search(text) {
     setQuery(text);
     setStatus('');
     setCategory('');
+    if (!text && picked) return; // clearing the search keeps a title I chose
     const bestMatch = cleanTitle(text).length >= 2 ? listForPlanet(items, { query: text })[0] : null;
     setSelectedId(bestMatch?.id ?? null);
+    setPicked(false);
   }
 
   function filter(newStatus) {
     setStatus(newStatus);
     setQuery('');
-    setSelectedId(null);
+    select(null);
   }
 
   // Picking the same category again goes back to the whole planet.
   function pickCategory(name) {
     setCategory(name === category ? '' : name);
     setQuery('');
-    setSelectedId(null);
+    select(null);
   }
 
   function showLanding(id) {
-    setSelectedId(id);
+    select(id);
     setLanding({ id });
   }
 
@@ -79,11 +101,15 @@ export default function App() {
     setQuery('');
     setStatus('');
     setCategory('');
-    setSelectedId(null);
+    select(null);
+  }
+
+  function startOwn() {
+    switchExample(false);
+    inputRef.current.focus();
   }
 
   function openList(title) {
-    if (example) switchExample(false);
     setEditTitle(title);
     setView('list');
   }
@@ -100,7 +126,6 @@ export default function App() {
 
   // Adds the title I searched for and could not find.
   function landSearch(category) {
-    setExample(false);
     showLanding(list.add({ title: query, category, progress: 'planned' }));
     keepFocus();
   }
@@ -110,22 +135,25 @@ export default function App() {
     keepFocus();
   }
 
-  function favorite(item) {
-    list.update(item, { favorite: !item.favorite });
-    if (status === 'favorites') keepFocus(); // the row may leave the list
+  // A change made beside the planet. If it moves the title out of the current filter, stay on the title.
+  function updateHere(item, changes) {
+    list.update(item, changes);
+    if (item.id === selectedId) setPicked(true);
+    else if (status === 'favorites' && 'favorite' in changes) keepFocus(); // its row is about to leave
   }
 
-  // A change typed in plain words. Shows the title afterwards, so it's clear which one changed.
-  function runCommand(text) {
-    const { item, changes, problem } = readCommand(items, text, selected);
-    if (problem) {
-      list.showMessage(problem);
-      return false;
-    }
+  // Shows the title afterwards, so it's clear which one changed.
+  function applyCommand({ item, changes }) {
     list.update(item, changes);
     setQuery('');
-    setSelectedId(item.id);
-    return true;
+    select(item.id);
+  }
+
+  function runCommand(text) {
+    const answer = readCommand(items, text, selected);
+    if (answer.problem) return answer;
+    applyCommand(answer);
+    return null;
   }
 
   function undo() {
@@ -143,10 +171,16 @@ export default function App() {
         status={status}
         category={category}
         selectedId={selected?.id ?? null}
+        compact={onPlanet && query.trim() !== ''}
         landing={landing}
+        example={example}
         visible={onPlanet}
-        onSelect={setSelectedId}
-        onCategory={pickCategory}
+        onSelect={selectOnPlanet}
+        onCategory={(name) => {
+          hideHint();
+          pickCategory(name);
+        }}
+        onDrag={hideHint}
       />
 
       <header className="header">
@@ -157,8 +191,8 @@ export default function App() {
         {IS_SHARED_PAGE ? (
           <a className="switch-button" href="/">Make my own</a>
         ) : (
-          <button type="button" className="switch-button" onClick={() => (onPlanet ? openList('') : setView('planet'))}>
-            {onPlanet ? 'Add or edit' : 'Back to planet'}
+          <button type="button" className="switch-button" onClick={() => (example ? startOwn() : onPlanet ? openList('') : setView('planet'))}>
+            {example ? 'Start my own list' : onPlanet ? 'Add or edit' : 'Back to planet'}
           </button>
         )}
       </header>
@@ -172,6 +206,8 @@ export default function App() {
             status={status}
             category={category}
             selected={selected}
+            picked={picked}
+            hint={hint}
             onSearch={search}
             onFilter={filter}
             onCategory={pickCategory}
@@ -179,14 +215,14 @@ export default function App() {
               pickCategory('');
               keepFocus();
             }}
-            onSelect={setSelectedId}
+            onSelect={select}
             onLand={landSearch}
-            onFavorite={favorite}
+            onUpdate={updateHere}
             onCommand={runCommand}
+            onChoose={applyCommand}
             onEdit={() => openList(selected.title)}
             example={example}
             shared={IS_SHARED_PAGE && shared}
-            onStart={() => openList('')}
             onExample={() => {
               switchExample(true);
               keepFocus();
