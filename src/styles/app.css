@@ -54,6 +54,12 @@ input::placeholder {
   letter-spacing: -0.02em;
 }
 
+a.switch-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 /* ---------- Page and header ---------- */
 
 .page {
@@ -112,6 +118,15 @@ input::placeholder {
 
 .secret-note:placeholder-shown:not(:focus) {
   cursor: default;
+}
+
+.shared-name {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: 0;
+  line-height: 32px;
+  color: var(--text-muted);
 }
 
 .switch-button {
@@ -313,6 +328,12 @@ input::placeholder {
   border-radius: 8px;
   background: transparent;
   color: var(--line-strong);
+}
+
+/* On the shared page, only a mark. Clicks go to the row under it. */
+.panel .star-mark {
+  color: var(--text);
+  pointer-events: none;
 }
 
 .star-button:hover,

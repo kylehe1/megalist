@@ -4,15 +4,20 @@ import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
+import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
 import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
 
+const NO_ITEMS = [];
+
 export default function App() {
   const list = useAnimeList();
   const { toast } = list;
+  usePublishing(list.items, list.showMessage);
+  const shared = useSharedList();
   const [example, setExample] = useState(false); // looking at the example list, which is never saved
-  const items = example ? exampleItems : list.items;
+  const items = IS_SHARED_PAGE ? shared.items ?? NO_ITEMS : example ? exampleItems : list.items;
   const [view, setView] = useState('planet'); // 'planet' | 'list'
   const onPlanet = view === 'planet';
   const [editTitle, setEditTitle] = useState(''); // what the add input starts with
@@ -133,11 +138,15 @@ export default function App() {
       <header className="header">
         <div className="brand">
           <h1 className="wordmark">mega list</h1>
-          <SecretNote />
+          {IS_SHARED_PAGE ? <p className="shared-name">kyle's list</p> : <SecretNote />}
         </div>
-        <button type="button" className="switch-button" onClick={() => (onPlanet ? openList('') : setView('planet'))}>
-          {onPlanet ? 'Add or edit' : 'Back to planet'}
-        </button>
+        {IS_SHARED_PAGE ? (
+          <a className="switch-button" href="/">Make my own</a>
+        ) : (
+          <button type="button" className="switch-button" onClick={() => (onPlanet ? openList('') : setView('planet'))}>
+            {onPlanet ? 'Add or edit' : 'Back to planet'}
+          </button>
+        )}
       </header>
 
       <main className="main" ref={mainRef} tabIndex={-1}>
@@ -161,6 +170,7 @@ export default function App() {
             onFavorite={favorite}
             onEdit={() => openList(selected.title)}
             example={example}
+            shared={IS_SHARED_PAGE && shared}
             onStart={() => openList('')}
             onExample={() => {
               switchExample(true);

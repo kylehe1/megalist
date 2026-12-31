@@ -7,9 +7,9 @@ import Star from '../ui/Star.jsx';
 const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 
 // The panel beside the planet: search, filters and the matching titles.
-// `matches` is already filtered and in order.
+// `matches` is already filtered and in order. `shared` is set when this is Kyle's list, which visitors can only look at.
 export default function PlanetScreen({
-  items, matches, query, status, category, selected, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onFavorite, onEdit, example, onStart, onExample, searchRef,
+  items, matches, query, status, category, selected, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onFavorite, onEdit, example, shared, onStart, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const searching = query.trim() !== '';
@@ -93,7 +93,9 @@ export default function PlanetScreen({
         </div>
       )}
 
-      {empty ? (
+      {empty && shared ? (
+        <p className="not-found">{shared.failed ? 'This list could not load. Try again in a minute.' : shared.items ? 'Nothing here yet.' : 'Loading…'}</p>
+      ) : empty ? (
         <div className="welcome">
           <p>Welcome! This planet is yours to fill. Every anime you add becomes a bright dot on it.</p>
           <div className="chips">
@@ -103,8 +105,10 @@ export default function PlanetScreen({
         </div>
       ) : !searching && rows.length === 0 ? (
         <p className="not-found">
-          {status === 'favorites' ? 'No favorites here yet. Press the star next to a title to add one.' : 'Nothing here yet.'}
+          {status === 'favorites' && !shared ? 'No favorites here yet. Press the star next to a title to add one.' : 'Nothing here yet.'}
         </p>
+      ) : notFound && shared ? (
+        <p className="not-found">Not on this planet yet.</p>
       ) : notFound ? (
         <>
           <p className="not-found">Not on your planet yet. Where should it land?</p>
@@ -140,7 +144,10 @@ export default function PlanetScreen({
                     {on && <span className="title-details">{describeItem(item)}</span>}
                   </span>
                 </button>
-                {!example && (
+                {shared && item.favorite && (
+                  <span className="star-button star-mark" role="img" aria-label="Favorite"><Star size={18} filled /></span>
+                )}
+                {!example && !shared && (
                   <button
                     type="button"
                     className="star-button"
@@ -157,7 +164,7 @@ export default function PlanetScreen({
         </div>
       )}
 
-      {selected && !example && <button type="button" className="edit-button" onClick={onEdit}>Edit this title</button>}
+      {selected && !example && !shared && <button type="button" className="edit-button" onClick={onEdit}>Edit this title</button>}
     </div>
   );
 }

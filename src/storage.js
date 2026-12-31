@@ -6,6 +6,7 @@ const LIST_KEY = 'mega-list:v1';
 const BROKEN_KEY = 'mega-list:broken';
 const PREFS_KEY = 'mega-list:prefs';
 const NOTE_KEY = 'mega-list:note';
+const OWNER_KEY = 'mega-list:owner-key';
 const DEFAULT_PREFS = { groupBy: 'progress', category: 'shonen', progress: 'planned' };
 
 const isValidItem = (item) =>
@@ -106,5 +107,21 @@ export function saveNote(note) {
     localStorage.setItem(NOTE_KEY, note);
   } catch {
     // Not worth a message: only the note is lost.
+  }
+}
+
+export function loadOwnerKey() {
+  try {
+    return localStorage.getItem(OWNER_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveOwnerKey(key) {
+  try {
+    localStorage.setItem(OWNER_KEY, key);
+  } catch {
+    // The key still works until this tab closes.
   }
 }
