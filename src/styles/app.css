@@ -179,7 +179,7 @@ a.switch-button {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  width: 330px;
+  width: clamp(330px, 25vw, 360px); /* wide enough on most laptops for long titles to stay on one line */
   padding-top: clamp(28px, 9vh, 96px);
 }
 
@@ -423,8 +423,8 @@ h2.panel-label {
 }
 
 .title-list {
-  max-height: min(400px, 42vh);
-  margin: 0 -10px;
+  max-height: 620px;
+  margin: 0 -10px -20px; /* down to nearly the window's edge */
   overflow-y: auto;
 }
 
@@ -727,6 +727,42 @@ h2.panel-label {
   text-decoration: underline;
 }
 
+/* Laptops: a tighter panel, so more of the list shows. */
+@media (min-width: 760px) and (max-height: 950px) {
+  .panel {
+    padding-top: 40px; /* just clears the note under the site's name */
+  }
+
+  .panel-label {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+
+  .search {
+    margin-top: 8px;
+  }
+
+  .command {
+    margin-top: 8px;
+  }
+
+  .panel-filters {
+    margin-top: 14px;
+  }
+
+  .panel-heading {
+    margin-top: 16px;
+  }
+
+  .title-row {
+    min-height: 40px;
+  }
+
+  .star-button {
+    height: 40px;
+  }
+}
+
 /* ---------- Phone. 760px is also where the planet engine switches layout. ---------- */
 
 @media (max-width: 759px) {
@@ -844,6 +880,7 @@ h2.panel-label {
 
   .title-list {
     max-height: none;
+    margin-bottom: 0;
   }
 
   .chip,
