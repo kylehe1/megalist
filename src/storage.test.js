@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import exampleItems from './data/anime.json';
-import { listToText, loadList, loadNote, loadPrefs, saveList, saveNote, savePrefs, textToList } from './storage.js';
+import { listToText, loadHistory, loadList, loadNote, loadPrefs, saveHistory, saveList, saveNote, savePrefs, textToHistory, textToList } from './storage.js';
 
 let saved;
 beforeEach(() => {
@@ -49,6 +49,18 @@ it('remembers the chips, and ignores values it does not know', () => {
   expect(loadPrefs()).toEqual({ groupBy: 'progress', category: 'shonen', progress: 'planned' });
   savePrefs({ groupBy: 'category', category: 'story', progress: 'nonsense' });
   expect(loadPrefs()).toEqual({ groupBy: 'category', category: 'story', progress: 'planned' });
+});
+
+it('keeps history in backups only, and still reads backups without it', () => {
+  const event = { at: 1, id: 'a', title: 'a', what: 'added', to: 'planned' };
+  const [item] = exampleItems;
+  const backup = listToText([item], [event, { at: 'yesterday' }, null]);
+  expect(textToList(backup)).toEqual([item]);
+  expect(textToHistory(backup)).toEqual([event]);
+  expect(listToText([item])).not.toContain('history');
+  expect(textToHistory(listToText([item]))).toBeNull();
+  saveHistory([event]);
+  expect(loadHistory()).toEqual([event]);
 });
 
 it('remembers the note', () => {

@@ -1,11 +1,14 @@
 // The only file that touches localStorage. To sync somewhere else later, swap this file.
 import { CATEGORIES, PROGRESS, SERIES } from './constants.js';
+import { isValidEvent } from './history.js';
 import { cleanTitle } from './list-logic.js';
 
 const LIST_KEY = 'mega-list:v1';
 const BROKEN_KEY = 'mega-list:broken';
 const PREFS_KEY = 'mega-list:prefs';
 const NOTE_KEY = 'mega-list:note';
+const HISTORY_KEY = 'mega-list:history';
+const BACKUP_KEY = 'mega-list:backed-up';
 const HINT_KEY = 'mega-list:hint-seen';
 const OWNER_KEY = 'mega-list:owner-key';
 const DEFAULT_PREFS = { groupBy: 'progress', category: 'shonen', progress: 'planned' };
@@ -20,8 +23,19 @@ const isValidItem = (item) =>
   [undefined, true, false].includes(item.favorite) &&
   Number.isFinite(item.createdAt);
 
-export function listToText(items) {
-  return JSON.stringify({ version: 1, items }, null, 2);
+// Backups include the history. The saved list and the shared page leave it out.
+export function listToText(items, history) {
+  return JSON.stringify({ version: 1, items, history }, null, 2);
+}
+
+// The history in a backup, or null if it has none.
+export function textToHistory(text) {
+  try {
+    const { history } = JSON.parse(text);
+    return Array.isArray(history) ? history.filter(isValidEvent) : null;
+  } catch {
+    return null;
+  }
 }
 
 // The saved list and backup files share one format. Returns null if the text is not a valid list.
@@ -61,6 +75,39 @@ export function saveList(items) {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function loadHistory() {
+  try {
+    return textToHistory(localStorage.getItem(HISTORY_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(history) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify({ history }));
+  } catch {
+    // Not worth a message: only the dates are lost, and saving the list reports a full browser.
+  }
+}
+
+// How many titles the list had when it was last backed up, or when the reminder was dismissed.
+export function loadBackupCount() {
+  try {
+    return Number(localStorage.getItem(BACKUP_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveBackupCount(count) {
+  try {
+    localStorage.setItem(BACKUP_KEY, count);
+  } catch {
+    // Not worth a message: the reminder only shows again.
   }
 }
 

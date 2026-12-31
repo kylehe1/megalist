@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
 import items from './data/anime.json';
+import { progressSince } from './history.js';
 import { listReducer } from './useAnimeList.js';
 
-const start = { items, previous: null, justAddedId: null, toast: null };
+const start = { items, history: [], previous: null, justAddedId: null, toast: null };
 const blueBox = items.find((item) => item.title === 'blue box');
 const newItem = { ...blueBox, id: 'new', title: 'blue period' };
 
@@ -19,6 +20,26 @@ it.each([
   expect(changed.items).not.toEqual(items);
   expect(changed.toast).toMatchObject({ message, canUndo: true });
   expect(listReducer(changed, { type: 'undo' })).toEqual(start);
+});
+
+it('records dated changes, and undo takes them back', () => {
+  const finished = listReducer(start, { type: 'update', item: blueBox, changes: { progress: 'finished' }, at: 5 });
+  const item = finished.items.find(({ id }) => id === blueBox.id);
+  expect(finished.history).toEqual([{ at: 5, id: blueBox.id, title: 'blue box', what: 'progress', from: 'in progress', to: 'finished' }]);
+  expect(progressSince(finished.history, item)).toBe(5);
+  expect(progressSince(finished.history, blueBox)).toBeNull();
+  const starred = listReducer(finished, { type: 'update', item, changes: { favorite: true }, at: 6 });
+  expect(starred.history.at(-1)).toMatchObject({ what: 'favorite', from: false, to: true });
+  const removed = listReducer(starred, { type: 'remove', item, at: 7 });
+  expect(removed.history.at(-1)).toMatchObject({ what: 'removed', from: 'finished' });
+  expect(listReducer(removed, { type: 'undo' }).history).toEqual(starred.history);
+});
+
+it('never records a restore as watching', () => {
+  const finished = listReducer(start, { type: 'update', item: blueBox, changes: { progress: 'finished' }, at: 5 });
+  expect(listReducer(finished, { type: 'restore', items: [blueBox] }).history).toEqual(finished.history); // no dates in the backup
+  expect(listReducer(finished, { type: 'restore', items: [newItem] }).history).toEqual([]);
+  expect(listReducer(finished, { type: 'restore', items: [newItem], history: [] }).history).toEqual([]);
 });
 
 it('highlights a new title only until the next change', () => {
