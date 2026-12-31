@@ -2,12 +2,13 @@
  * planet-engine.js
  * The dotted planet from the Mega List design. Plain canvas 2D, no dependencies.
  *
- * const planet = createPlanet(canvas, { onSelect, onCategory, onDrag });
- * planet.setData({ items, query, status, category, selectedId, compact });  // call whenever any of these change
+ * const planet = createPlanet(canvas, { onSelect, onCategory, onDrag, onHover, onCrowd });
+ * planet.setData({ items, query, status, category, selectedId, hoveredId, lit, compact, cinema, paused });  // call whenever any of these change
  * planet.focus(id);      // spin to a title. focus(null) turns to the chosen category, or goes back to idle spinning
  * planet.showOff();     // turn to an angle with several continents, then go on spinning
  * planet.land(id);       // play the "new title drops onto the planet" animation
  * planet.setVisible(b);  // pause drawing while the list view is showing
+ * planet.picture({ width, height, scale, transparent }); // the planet as it is now, on a new canvas
  * planet.destroy();
  *
  * item = { id, title, category, progress, favorite }
@@ -19,8 +20,12 @@
  * category: '' for the whole planet, or the only continent to light up
  *
  * onCategory(category) fires when a continent's name is clicked.
+ * lit: a Set of the ids that match the search and filters, or null for all
+ * cinema: true centers a bigger planet and names a title now and then. paused: true freezes it.
  * compact: true shrinks the planet on a phone, to leave room for search results
  *
+ * onHover(id | null) fires when the pointer moves onto or off a title.
+ * onCrowd(ids) fires instead of onSelect when a finger covers several titles.
  * onDrag() fires after the planet was dragged.
  * onSelect(id | null) fires when a title dot (or empty space) is clicked.
  */
@@ -215,23 +220,27 @@ function buildWorld(count) {
   return { dots, groups, links, slots, ring, stars, sparks, shape };
 }
 
-export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {}, onDrag = () => {}, spin = 1, dotCount = 25000 } = {}) {
+export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {}, onDrag = () => {}, onHover = () => {}, onCrowd = () => {}, spin = 1, dotCount = 25000 } = {}) {
   const world = buildWorld(dotCount);
   const { dots } = world;
   const n = dots.length;
   const X = new Float32Array(n);
   const Y = new Float32Array(n);
   const Z = new Float32Array(n);
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
+  let shot = null; // { width, height, scale, transparent } while drawing a picture
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let data = { items: [], query: '', status: '', category: '', selectedId: null, compact: false };
+  let data = { items: [], query: '', status: '', category: '', selectedId: null, hoveredId: null, lit: null, compact: false, cinema: false, paused: false };
   let places = new Map(); // id -> { zone, slot }, plus p on the ring
   let sizes = null; // of each continent right now. They glide to `goalSizes`.
   let goalSizes = null;
   let spots = []; // world.slots, moved to fit the current sizes
   const landing = new Map(); // id -> start time
-  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0, names: 1, lines: 0, compact: 0 };
+  const moves = new Map(); // id -> { from, start } of titles gliding to a new place, such as off the ring
+  const ripples = new Map(); // id -> start time, for titles that were just finished
+  let shootingAt = 0; // when the next shooting star comes
+  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0, names: 1, lines: 0, compact: 0, cinema: 0 };
   let constellation = []; // pairs of favorites to join, as [item, item]
   const shade = [...LANDS, 'ocean'].map(() => 1); // how lit each continent is, and the ocean last
   let goal = null;
@@ -241,6 +250,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   let hoverId = null;
   let hoverName = null;
   let hits = [];
+  let showcase = { round: -1, id: null }; // the title that full view is naming
   let nameBoxes = []; // the clickable continent names on screen
   let W = 0;
   let H = 0;
@@ -291,26 +301,34 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   }
   const spotOf = (place) => (place.zone === 'ring' ? turnWithRing(place.p) : spots[LANDS.findIndex((l) => l.key === place.zone)][place.slot].map((v) => v * 1.03));
 
-  const isLit = (item) => {
-    const q = data.query.trim().toLowerCase();
-    if (q) return item.title.toLowerCase().includes(q);
-    if (data.category && item.category !== data.category) return false;
-    if (data.status === 'favorites') return Boolean(item.favorite);
-    return data.status ? item.progress === data.status : true;
-  };
+  const isLit = (item) => !data.lit || data.lit.has(item.id);
+
+  // Where a title is, as [direction from the middle, distance], including on its way to a new place.
+  function whereIs(item, now) {
+    const p = spotOf(places.get(item.id));
+    const far = length(p);
+    const unit = p.map((v) => v / far);
+    const move = moves.get(item.id);
+    if (!move) return [unit, far];
+    const u = Math.max(0, now - move.start) / 1100;
+    if (u >= 1) { moves.delete(item.id); return [unit, far]; }
+    const e = u * u * (3 - 2 * u);
+    const start = length(move.from);
+    return [stretch(move.from.map((v) => v / start), unit, e), start + (far - start) * e + 0.12 * Math.sin(Math.PI * e)];
+  }
 
   function draw(now) {
-    const cw = canvas.clientWidth;
-    const ch = canvas.clientHeight;
+    const cw = shot ? shot.width : canvas.clientWidth;
+    const ch = shot ? shot.height : canvas.clientHeight;
     if (!visible || !cw || !ch || !sizes) return;
     W = cw;
     H = ch;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    const dpr = shot ? shot.scale : Math.min(2, window.devicePixelRatio || 1);
+    if (!shot && (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr))) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
     }
-    const still = reduced.matches;
+    const still = reduced.matches || data.paused;
     const t = now / 1000;
     const dt = Math.min(0.05, t - (last || t));
     last = t;
@@ -338,11 +356,16 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     cam.focus += ((goal && !goal.passing ? 1 : 0) - cam.focus) * ease;
     cam.lines += ((data.status === 'favorites' && !data.query.trim() ? 1 : 0) - cam.lines) * ease;
     cam.compact += ((data.compact ? 1 : 0) - cam.compact) * ease;
+    cam.cinema += ((data.cinema ? 1 : 0) - cam.cinema) * ease;
 
-    const phone = W < 760;
-    const R = (phone ? Math.min(W * 0.31, 150) * (1 - 0.5 * cam.compact) : Math.min(H * 0.37, W * 0.232)) * (1 + 0.12 * cam.focus);
-    const cx = phone ? W / 2 : W * 0.645;
-    const cy = phone ? 225 - 90 * cam.compact : H * 0.525;
+    const phone = W < 760 && !shot;
+    let R = (phone ? Math.min(W * 0.31, 150) * (1 - 0.5 * cam.compact) : Math.min(H * 0.37, W * 0.232)) * (1 + 0.12 * cam.focus);
+    let cx = phone ? W / 2 : W * 0.645;
+    let cy = phone ? 225 - 90 * cam.compact : H * 0.525;
+    const middle = shot ? 1 : cam.cinema;
+    R += ((shot ? Math.min(H * 0.36, W * 0.285) : Math.min(H * 0.4, W * 0.31)) - R) * middle;
+    cx += (W / 2 - cx) * middle;
+    cy += (H / 2 - cy) * middle;
     const unit = Math.max(0.75, R / 330);
 
     const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
@@ -361,12 +384,36 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.fillStyle = BG;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#8FA3D6';
-    for (const s of world.stars) {
-      ctx.globalAlpha = 0.15 + 0.4 * s[2];
-      ctx.fillRect(s[0] * W, s[1] * H, 1.3, 1.3);
+    if (!shot?.transparent) {
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#8FA3D6';
+      for (const s of world.stars) {
+        ctx.globalAlpha = 0.15 + 0.4 * s[2];
+        const x = s[0] * W + cam.yaw * (4 + 14 * s[2]); // brighter stars are nearer, so they shift more
+        ctx.fillRect(((x % W) + W) % W, s[1] * H, 1.3, 1.3);
+      }
+    }
+
+    // A rare shooting star, never while someone is looking for something.
+    if (!shootingAt) shootingAt = now + 45000 + Math.random() * 45000;
+    if (now > shootingAt && !shot) {
+      const u = (now - shootingAt) / 900;
+      if (u > 1 || still || picky || data.selectedId != null) shootingAt = 0;
+      else {
+        const across = (shootingAt % 997) / 997;
+        const x = W * (0.35 + 0.5 * across) + u * 260;
+        const y = H * 0.08 + u * 90;
+        ctx.strokeStyle = '#C9D4F2';
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 5; i++) {
+          ctx.globalAlpha = 0.55 * Math.sin(Math.PI * u) * (1 - i / 5);
+          ctx.beginPath();
+          ctx.moveTo(x - i * 16, y - i * 5.5);
+          ctx.lineTo(x - (i + 1) * 16, y - (i + 1) * 5.5);
+          ctx.stroke();
+        }
+      }
     }
 
     // Overlapping dots add up to light, which gives the glowing edge.
@@ -477,6 +524,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     ctx.globalCompositeOperation = 'source-over';
     hits = [];
     const tags = [];
+    const candidates = []; // titles that full view could name
     const stars = []; // names to show in the constellation
     for (const item of data.items) {
       const place = places.get(item.id);
@@ -486,11 +534,12 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
         drop = clamp((now - landing.get(item.id)) / 1300, 0, 1);
         if (drop === 1) landing.delete(item.id);
       }
-      const s = project(spotOf(place), 1 + 1.4 * Math.pow(1 - (still ? 1 : drop), 3));
+      const [direction, far] = whereIs(item, still ? Infinity : now);
+      const s = project(direction, far + 1.4 * Math.pow(1 - (still ? 1 : drop), 3));
       const onRing = place.zone === 'ring' && Math.hypot(s[0] - cx, s[1] - cy) > R;
       const front = s[2] > -0.05 || onRing;
       const lit = isLit(item);
-      const hot = item.id === data.selectedId || item.id === hoverId;
+      const hot = !shot && (item.id === data.selectedId || item.id === hoverId || item.id === data.hoveredId);
       const strong = hot || (picky && lit);
       const hue = LANDS[landOf(item)].hues[0];
       if (front) hits.push([item.id, s[0], s[1]]);
@@ -504,6 +553,25 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
           ctx.beginPath();
           ctx.arc(s[0], s[1], r * spread, 0, TAU);
           ctx.fill();
+        }
+      }
+      if (ripples.has(item.id)) {
+        const u = Math.max(0, now - ripples.get(item.id)) / 700; // a frame can begin just before the click it shows
+        if (u >= 1 || still) ripples.delete(item.id);
+        else if (front) {
+          const reach = unit * (10 + 46 * (1 - (1 - u) ** 3));
+          const shine = ctx.createRadialGradient(s[0], s[1], 0, s[0], s[1], reach);
+          shine.addColorStop(0, hue);
+          shine.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = shine;
+          ctx.strokeStyle = hue;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(s[0], s[1], reach, 0, TAU);
+          ctx.globalAlpha = 0.45 * (1 - u);
+          ctx.fill();
+          ctx.globalAlpha = 1 - u;
+          ctx.stroke();
         }
       }
       ctx.globalAlpha = a;
@@ -531,6 +599,15 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
         ctx.stroke();
       }
       if (hot && (front || item.id === data.selectedId)) tags.push([item.title, s[0], s[1], r]);
+      else if (front && data.cinema && !shot && s[2] > 0.5) candidates.push([item.title, s[0], s[1], r, s[2], item.id]);
+    }
+
+    // Full view names the title nearest to the viewer for four of every seven seconds.
+    if (data.cinema && !shot && !still && !tags.length && candidates.length) {
+      const round = Math.floor(now / 7000);
+      if (showcase.round !== round) showcase = { round, id: candidates.reduce((a, b) => (b[4] > a[4] ? b : a))[5] };
+      const named = candidates.find((one) => one[5] === showcase.id);
+      if (named && now % 7000 < 4000) tags.push(named);
     }
 
     // Continent names, which are buttons. They fade out while searching or looking at one title.
@@ -538,7 +615,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     nameBoxes = [];
     LANDS.forEach((l, i) => {
       const [x, y, z] = project(l.center, 1.08);
-      const a = clamp((z - 0.35) * 3, 0, 1) * cam.names;
+      const a = clamp((z - 0.35) * 3, 0, 1) * cam.names * (1 - middle);
       if (a < 0.02) return;
       const count = data.items.filter((item) => item.category === l.key).length;
       ctx.font = `500 ${phone ? 11 : 13}px Unbounded, 'Arial Black', sans-serif`;
@@ -628,6 +705,12 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     }
     return found;
   }
+  // Titles about equally close to a finger, nearest first.
+  function crowdAt(e) {
+    const [mx, my] = pointAt(e);
+    const near = hits.map(([id, x, y]) => [id, Math.hypot(x - mx, y - my)]).filter(([, d]) => d < 24).sort((a, b) => a[1] - b[1]);
+    return near.filter(([, d]) => d < near[0][1] + 7).slice(0, 5).map(([id]) => id);
+  }
   function onDown(e) {
     drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false };
   }
@@ -643,7 +726,9 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       return;
     }
     hoverName = e.target === canvas ? nameAt(e) : null;
-    hoverId = e.target === canvas && !hoverName ? dotAt(e) : null;
+    const id = e.target === canvas && !hoverName && e.pointerType !== 'touch' ? dotAt(e) : null;
+    if (id !== hoverId) onHover(id);
+    hoverId = id;
     canvas.style.cursor = hoverName || hoverId != null ? 'pointer' : 'grab';
   }
   function endDrag() {
@@ -656,7 +741,9 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   function onUp(e) {
     if (drag && !drag.moved) {
       const name = nameAt(e);
+      const crowd = name || e.pointerType !== 'touch' ? [] : crowdAt(e);
       if (name) onCategory(name);
+      else if (crowd.length > 1) onCrowd(crowd);
       else onSelect(dotAt(e));
     }
     endDrag();
@@ -675,9 +762,18 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
 
   return {
     setData(next) {
+      const before = data.items;
       data = { ...data, ...next };
-      if (!next.items) return;
+      if (!next.items || next.items === before) return;
+      const now = performance.now();
+      const old = new Map(before.map((item) => [item.id, { item, place: places.get(item.id), from: spotOf(places.get(item.id)) }]));
       placeItems(next.items);
+      for (const item of next.items) {
+        const was = old.get(item.id);
+        if (!was) continue;
+        if (was.place.zone !== places.get(item.id).zone) moves.set(item.id, { from: was.from, start: now });
+        if (item.progress === 'finished' && was.item.progress !== 'finished') ripples.set(item.id, now);
+      }
       const favorites = next.items.filter((item) => item.favorite);
       constellation = connect(favorites.map((item) => {
         const place = places.get(item.id);
@@ -703,6 +799,18 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     showOff() {
       const yaw = 0.15; // between romance and shonen
       goal = { yaw: yaw + Math.round((cam.yaw - yaw) / TAU) * TAU, pitch: 0.3, passing: true };
+    },
+    picture({ width, height, scale, transparent }) {
+      const out = document.createElement('canvas');
+      out.width = width * scale;
+      out.height = height * scale;
+      const screen = { ctx, hits, nameBoxes };
+      ctx = out.getContext('2d');
+      shot = { width, height, scale, transparent };
+      draw(last * 1000); // no time passes, so the planet on screen doesn't jump
+      shot = null;
+      ({ ctx, hits, nameBoxes } = screen);
+      return out;
     },
     land(id) { landing.set(id, performance.now()); },
     setVisible(v) { visible = v; hoverId = null; hoverName = null; },

@@ -3,26 +3,24 @@ import { createPlanet } from './planet-engine.js';
 
 // Connects React to the planet engine. The engine draws and animates by itself,
 // so nothing here changes from frame to frame.
+// `data` is what planet.setData takes, and `on` holds the engine's callbacks. planetRef is filled with the engine.
 // `landing` is a new { id } object each time a title should drop onto the planet.
-export default function PlanetCanvas({ items, query, status, category, selectedId, compact, landing, example, visible, onSelect, onCategory, onDrag }) {
+export default function PlanetCanvas({ data, on, landing, example, visible, planetRef }) {
   const canvasRef = useRef(null);
-  const planetRef = useRef(null);
 
-  // The engine keeps the first function it is given, so it reads the latest one from here.
-  const onSelectRef = useRef(onSelect);
-  const onCategoryRef = useRef(onCategory);
-  const onDragRef = useRef(onDrag);
+  // The engine keeps the first functions it is given, so they read the latest ones from here.
+  const latest = useRef(on);
   useEffect(() => {
-    onSelectRef.current = onSelect;
-    onCategoryRef.current = onCategory;
-    onDragRef.current = onDrag;
+    latest.current = on;
   });
 
   useEffect(() => {
     const planet = createPlanet(canvasRef.current, {
-      onSelect: (id) => onSelectRef.current(id),
-      onCategory: (name) => onCategoryRef.current(name),
-      onDrag: () => onDragRef.current(),
+      onSelect: (id) => latest.current.select(id),
+      onCategory: (name) => latest.current.category(name),
+      onDrag: () => latest.current.drag(),
+      onHover: (id) => latest.current.hover(id),
+      onCrowd: (ids) => latest.current.crowd(ids),
     });
     planetRef.current = planet;
     return () => planet.destroy();
@@ -34,11 +32,12 @@ export default function PlanetCanvas({ items, query, status, category, selectedI
   }, [visible]);
 
   useEffect(() => {
-    planetRef.current.setData({ items, query, status, category, selectedId, compact });
-  }, [items, query, status, category, selectedId, compact]);
+    planetRef.current.setData(data);
+  }, Object.values(data));
 
   // A title's dot moves when its category changes or it goes on or off the ring,
   // so follow the selected title there too.
+  const { items, selectedId, category } = data;
   const selected = items.find((item) => item.id === selectedId);
   const place = selected && (selected.progress === 'unreleased' ? 'ring' : selected.category);
   useEffect(() => {

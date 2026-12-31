@@ -9,8 +9,18 @@ const MEANING = {
   favorites: 'glows as a star',
 };
 
-// Under the planet: the continents as buttons, help, and a hint until the planet has been used once.
-export default function Legend({ items, category, onCategory, hint }) {
+function Tool({ label, onClick, popoverTarget, children }) {
+  return (
+    <button type="button" className="help-button" aria-label={label} title={label} onClick={onClick} popoverTarget={popoverTarget}>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </svg>
+    </button>
+  );
+}
+
+// Under the planet: the continents as buttons, tools, help, and a hint until the planet has been used once.
+export default function Legend({ items, category, onCategory, hint, onPick, onFullView, onPicture }) {
   return (
     <div className="legend">
       <div className="legend-row" role="group" aria-label="Show by category">
@@ -23,7 +33,19 @@ export default function Legend({ items, category, onCategory, hint }) {
             </button>
           );
         })}
-        <button type="button" className="help-button" popoverTarget="help" aria-label="How the planet works">?</button>
+      </div>
+      <div className="tools">
+        {items.length > 0 && (
+          <>
+            <Tool label="Pick something planned for me" onClick={onPick}>
+              <rect x="2" y="2" width="12" height="12" rx="3" />
+              <path d="M5.4 5.4v0M10.6 5.4v0M8 8v0M5.4 10.6v0M10.6 10.6v0" strokeWidth="2" />
+            </Tool>
+            <Tool label="Full view" onClick={onFullView}><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></Tool>
+            <Tool label="Save a picture" onClick={onPicture}><path d="M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11" /></Tool>
+          </>
+        )}
+        <Tool label="How the planet works" popoverTarget="help"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.8-1.1 1.6M8 12.6v0" /></Tool>
       </div>
       {hint && (
         <p className="hint">

@@ -1,20 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import { cleanTitle, findByTitle, groupItems, searchTitles } from '../list-logic.js';
-import { loadPrefs, savePrefs } from '../storage.js';
+import { loadBackupCount, loadPrefs, saveBackupCount, savePrefs } from '../storage.js';
 import Chip from '../ui/Chip.jsx';
 import AddForm from './AddForm.jsx';
 import AnimeTable from './AnimeTable.jsx';
-import BackupButtons from './BackupButtons.jsx';
+import BackupButtons, { downloadBackup } from './BackupButtons.jsx';
+
+const REMIND_EVERY = 25;
 
 // `editTitle` fills the input when I come here from "Edit this title".
-export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpdate, onRemove, onRestore, onMessage, inputRef }) {
+export default function ListScreen({ items, history, editTitle, justAddedId, onAdd, onUpdate, onRemove, onRestore, onMessage, inputRef }) {
   const [text, setText] = useState(editTitle);
   const [prefs, setPrefs] = useState(loadPrefs); // { groupBy, category, progress }
 
+  const [backupCount, setBackupCount] = useState(loadBackupCount);
   const typing = cleanTitle(text) !== '';
   // Another title can contain the edited one (my hero academia: vigilantes), but only its own row should show.
   const editing = typing && text === editTitle;
   const shown = searchTitles(items, text).filter((item) => !editing || item.title === editTitle);
+
+  // Reminds at 25 titles, and again after every 25 more since the last backup or "Not now".
+  const remind = !typing && items.length >= backupCount + REMIND_EVERY;
+  function stopReminding() {
+    setBackupCount(items.length);
+    saveBackupCount(items.length);
+  }
+
+  function download() {
+    downloadBackup(items, history);
+    stopReminding();
+  }
 
   function changePrefs(changes) {
     const next = { ...prefs, ...changes };
@@ -65,6 +80,13 @@ export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpd
       </div>
 
       <div className="table-area">
+        {remind && (
+          <p className="backup-reminder">
+            You have {items.length} anime, saved only in this browser. A backup keeps them safe.
+            <button type="button" onClick={download}>Download backup</button>
+            <button type="button" onClick={stopReminding}>Not now</button>
+          </p>
+        )}
         {groupItems(shown, prefs.groupBy, justAddedId).map((group) => (
           <AnimeTable
             key={group.name}
@@ -81,7 +103,7 @@ export default function ListScreen({ items, editTitle, justAddedId, onAdd, onUpd
         {!typing && items.length === 0 && (
           <p className="no-rows">Your list is empty. Type a title above and press Enter to add it.</p>
         )}
-        <BackupButtons items={items} onRestore={onRestore} onMessage={onMessage} />
+        <BackupButtons onDownload={download} onRestore={onRestore} onMessage={onMessage} />
       </div>
     </div>
   );

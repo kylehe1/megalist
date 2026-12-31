@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { readCommand } from './command.js';
 import exampleItems from './data/example.json';
 import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
+import FullView from './planet/FullView.jsx';
+import PictureDialog from './planet/PictureDialog.jsx';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
 import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
@@ -12,6 +14,7 @@ import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
 
 const NO_ITEMS = [];
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export default function App() {
   const list = useAnimeList();
@@ -34,6 +37,22 @@ export default function App() {
   const [landing, setLanding] = useState(null); // { id } of a title to drop onto the planet
   const selected = items.find((item) => item.id === selectedId); // undefined once it is removed
 
+  const [hoveredId, setHoveredId] = useState(null); // the title under the pointer, in the list or on the planet
+  const [crowd, setCrowd] = useState([]); // ids of titles too close together for a finger to tell apart
+  const [fullView, setFullView] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [picturing, setPicturing] = useState(false);
+  const planetRef = useRef(null);
+
+  const matches = useMemo(() => listForPlanet(items, { query, status, category }), [items, query, status, category]);
+  const lit = useMemo(
+    () => (cleanTitle(query) || status || category ? new Set(matches.map((item) => item.id)) : null),
+    [matches, query, status, category],
+  );
+  const finished = items.filter((item) => item.progress === 'finished').length;
+  const favorites = items.filter((item) => item.favorite).length;
+  const counts = `${plural(items.length, 'title')} · ${finished} finished · ${plural(favorites, 'favorite')}`;
+
   const mainRef = useRef(null);
   const inputRef = useRef(null); // the search box or the add input, whichever is showing
 
@@ -52,6 +71,7 @@ export default function App() {
   const keepFocus = () => mainRef.current.focus({ preventScroll: true });
 
   function select(id) {
+    setCrowd([]);
     setSelectedId(id);
     setPicked(id != null);
   }
@@ -107,6 +127,21 @@ export default function App() {
   function startOwn() {
     switchExample(false);
     inputRef.current.focus();
+  }
+
+  // A random planned title from what is showing.
+  function pickForMe() {
+    const planned = matches.filter((item) => item.progress === 'planned');
+    const others = planned.filter((item) => item.id !== selectedId);
+    const choices = others.length ? others : planned;
+    if (choices.length) select(choices[Math.floor(Math.random() * choices.length)].id);
+    else list.showMessage('Nothing planned to pick from here');
+  }
+
+  function leaveFullView() {
+    setFullView(false);
+    setPaused(false);
+    keepFocus();
   }
 
   function openList(title) {
@@ -166,27 +201,32 @@ export default function App() {
     <div className="page">
       {/* Stays on the page behind the list view, so the planet comes back at the same angle. */}
       <PlanetCanvas
-        items={items}
-        query={cleanTitle(query)}
-        status={status}
-        category={category}
-        selectedId={selected?.id ?? null}
-        compact={onPlanet && query.trim() !== ''}
+        planetRef={planetRef}
+        data={{
+          items, status, category, hoveredId, lit, paused, query: cleanTitle(query), selectedId: selected?.id ?? null,
+          compact: onPlanet && !fullView && query.trim() !== '', cinema: fullView,
+        }}
+        on={{
+          select: selectOnPlanet,
+          category(name) {
+            hideHint();
+            pickCategory(name);
+          },
+          drag: hideHint,
+          hover: setHoveredId,
+          crowd: setCrowd,
+        }}
         landing={landing}
         example={example}
         visible={onPlanet}
-        onSelect={selectOnPlanet}
-        onCategory={(name) => {
-          hideHint();
-          pickCategory(name);
-        }}
-        onDrag={hideHint}
       />
 
-      <header className="header">
+      {fullView && <FullView paused={paused} onPause={() => setPaused(!paused)} onExit={leaveFullView} />}
+
+      <header className="header" hidden={fullView}>
         <div className="brand">
           <h1 className="wordmark">mega list</h1>
-          {IS_SHARED_PAGE ? <p className="shared-name">kyle's list</p> : <SecretNote />}
+          {!IS_SHARED_PAGE && <SecretNote />}
         </div>
         {IS_SHARED_PAGE ? (
           <a className="switch-button" href="/">Make my own</a>
@@ -198,16 +238,25 @@ export default function App() {
       </header>
 
       <main className="main" ref={mainRef} tabIndex={-1}>
-        {onPlanet ? (
+        {fullView ? null : onPlanet ? (
           <PlanetScreen
             items={items}
-            matches={listForPlanet(items, { query, status, category })}
+            history={list.history}
+            matches={matches}
             query={query}
             status={status}
             category={category}
             selected={selected}
             picked={picked}
+            hoveredId={hoveredId}
+            onHover={setHoveredId}
             hint={hint}
+            counts={counts}
+            tools={{
+              onPick: pickForMe,
+              onFullView: () => setFullView(true),
+              onPicture: () => setPicturing(true),
+            }}
             onSearch={search}
             onFilter={filter}
             onCategory={pickCategory}
@@ -232,6 +281,7 @@ export default function App() {
         ) : (
           <ListScreen
             items={items}
+            history={list.history}
             editTitle={editTitle}
             justAddedId={list.justAddedId}
             onAdd={list.add}
@@ -243,6 +293,36 @@ export default function App() {
           />
         )}
       </main>
+
+      {crowd.length > 0 && (
+        <div
+          className="crowd"
+          role="group"
+          aria-label="Titles close together"
+          onKeyDown={(event) => event.key === 'Escape' && setCrowd([])}
+        >
+          <p>Which one?</p>
+          {crowd.map((id) => {
+            const item = items.find((other) => other.id === id);
+            return item && (
+              <button key={id} type="button" onClick={() => selectOnPlanet(id)}>
+                <span className="title-dot" style={{ background: `var(--${item.category})` }} /> {item.title}
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => setCrowd([])}>Close</button>
+        </div>
+      )}
+
+      {picturing && (
+        <PictureDialog
+          takePicture={(options) => planetRef.current.picture(options)}
+          name={IS_SHARED_PAGE ? "kyle's planet" : ''}
+          counts={counts}
+          address={IS_SHARED_PAGE ? 'megalist.vercel.app/kyle' : 'megalist.vercel.app'}
+          onClose={() => setPicturing(false)}
+        />
+      )}
 
       {/* Always on the page, so screen readers announce what appears inside it. */}
       <div role="status">
