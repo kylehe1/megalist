@@ -36,7 +36,8 @@ input::placeholder {
 }
 
 /* Read by screen readers, not shown. */
-.visually-hidden {
+.visually-hidden,
+.category-keys:not(:focus-within) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -124,7 +125,7 @@ a.switch-button {
   min-height: 46px;
   padding: 0 22px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: var(--text);
   color: var(--bg);
   font-weight: 600;
@@ -158,7 +159,7 @@ a.switch-button {
   min-height: 40px;
   padding: 0 15px;
   border: 1px solid var(--line-strong);
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font-size: 15px;
@@ -183,7 +184,6 @@ a.switch-button {
 }
 
 .panel button,
-.legend button,
 .crowd,
 .help,
 .details,
@@ -267,10 +267,10 @@ h2.panel-label {
 .command-input {
   width: 100%;
   height: 44px;
-  padding: 0 48px 0 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 99px;
-  background: var(--panel);
+  padding: 0 44px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
   outline: 0;
 }
 
@@ -280,8 +280,8 @@ h2.panel-label {
 }
 
 .command-input:focus {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 1px var(--focus);
+  border-bottom-color: var(--focus);
+  box-shadow: 0 1px var(--focus);
 }
 
 .command-help {
@@ -337,23 +337,20 @@ h2.panel-label {
 
 .command-button {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 0;
+  right: -14px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
+  background: transparent;
+  color: var(--text);
 }
 
 .command-button:disabled {
-  background: transparent;
-  color: var(--text-muted);
-  cursor: default;
+  visibility: hidden;
 }
 
 .panel-filters {
@@ -374,16 +371,48 @@ h2.panel-label {
 .panel-heading {
   position: relative;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
   margin: 22px 0 6px;
   font-size: 14px;
   color: var(--text-muted);
 }
 
-.panel-heading h2 {
+.panel-heading > h2 {
+  flex: 1;
   margin: 0;
   font-size: inherit;
   font-weight: 500;
+}
+
+/* Only shown while one of them has keyboard focus, on top of the heading so nothing moves. */
+.category-keys {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.tools {
+  display: flex;
+  margin: -12px -8px -12px auto;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.tool:hover {
+  color: var(--text);
 }
 
 /* The negative margin gives a taller target without moving the list. */
@@ -537,104 +566,7 @@ h2.panel-label {
   text-underline-offset: 3px;
 }
 
-/* ---------- Under the planet ---------- */
-
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  position: absolute;
-  bottom: -14px;
-  left: calc(64.5vw - 34px); /* where the engine puts the planet */
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.legend-row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.legend-button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1px solid transparent;
-  border-radius: 99px;
-  background: transparent;
-  color: var(--text-soft);
-  font-size: 14px;
-}
-
-.legend-button:hover {
-  color: var(--text);
-}
-
-.legend-button[aria-pressed='true'] {
-  border-color: var(--line-strong);
-  color: var(--text);
-}
-
-/* Keeps its place, so nothing moves when it appears. */
-.legend-count {
-  opacity: 0;
-  color: var(--text-muted);
-}
-
-.legend-button:is(:hover, :focus-visible, [aria-pressed='true']) .legend-count {
-  opacity: 1;
-}
-
-.tools {
-  display: flex;
-  gap: 6px;
-}
-
-.help-button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.help-button:hover {
-  color: var(--text);
-}
-
-.hint {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 14px;
-  text-shadow: 0 0 6px var(--bg), 0 0 6px var(--bg);
-}
-
-.for-touch {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .for-mouse {
-    display: none;
-  }
-
-  .for-touch {
-    display: inline;
-  }
-}
+/* ---------- Help and the finger chooser ---------- */
 
 .help {
   width: min(380px, 100vw - 40px);
@@ -681,31 +613,6 @@ h2.panel-label {
   font-weight: 600;
 }
 
-/* ---------- Full view, pictures and the finger chooser ---------- */
-
-.full-view {
-  position: fixed;
-  bottom: 20px;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.full-view button {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: 99px;
-  background: var(--bg);
-  color: var(--text-soft);
-  font-size: 14px;
-  pointer-events: auto;
-}
-
 .crowd {
   position: fixed;
   bottom: 0;
@@ -735,87 +642,6 @@ h2.panel-label {
   text-align: left;
 }
 
-.picture {
-  width: min(440px, 100vw - 32px);
-  max-height: calc(100dvh - 32px);
-  padding: 20px 24px;
-  border: 1px solid var(--line-strong);
-  border-radius: 18px;
-  background: var(--panel);
-  color: var(--text);
-}
-
-.picture::backdrop {
-  background: rgb(4 6 14 / 0.7);
-}
-
-.picture h2 {
-  margin: 0 0 14px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.picture-preview {
-  display: grid;
-  place-items: center;
-  height: 230px;
-  margin-bottom: 14px;
-}
-
-.picture-preview img {
-  max-width: 100%;
-  max-height: 230px;
-  border-radius: 8px;
-}
-
-.transparent img {
-  background: repeating-conic-gradient(#1b2338 0 25%, #0e1426 0 50%) 0 0 / 16px 16px;
-}
-
-.picture label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-}
-
-.picture .picture-name {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  margin: 12px 0 4px;
-  color: var(--text-soft);
-  font-size: 14px;
-}
-
-.picture-name input {
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 16px;
-}
-
-.picture input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--focus);
-}
-
-.picture-actions {
-  margin-top: 12px;
-}
-
-.picture-actions .edit-button {
-  min-height: 46px;
-  margin: 0;
-}
-
 .edit-button {
   align-self: flex-start;
   flex: none;
@@ -823,7 +649,7 @@ h2.panel-label {
   margin-top: 8px;
   padding: 0 18px;
   border: 1px solid var(--line-strong);
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: transparent;
   font-weight: 600;
 }
@@ -853,7 +679,7 @@ h2.panel-label {
   min-height: 40px;
   padding: 0 15px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius);
   color: var(--bg);
   font-weight: 600;
 }
@@ -904,7 +730,7 @@ h2.panel-label {
   min-height: 48px;
   padding: 0 26px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: var(--text);
   color: var(--bg);
   font-weight: 600;
@@ -1066,7 +892,7 @@ h2.panel-label {
   min-height: 36px;
   padding: 0 15px;
   border: 1px solid var(--line-strong);
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: transparent;
   font-size: 14px;
   font-weight: 600;
@@ -1078,7 +904,7 @@ h2.panel-label {
   min-height: 38px;
   padding: 0;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-muted);
 }
@@ -1135,7 +961,7 @@ h2.panel-label {
   width: max-content;
   max-width: 90vw;
   padding: 8px 10px 8px 20px;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--text);
   color: var(--bg);
 }
@@ -1158,7 +984,7 @@ h2.panel-label {
 
 .toast-see {
   padding: 0 16px;
-  border-radius: 99px;
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
 }
@@ -1167,25 +993,6 @@ h2.panel-label {
   padding: 0 12px;
   background: transparent;
   text-decoration: underline;
-}
-
-/* Not enough room to center it under the planet without covering the panel. */
-@media (min-width: 760px) and (max-width: 1099px) {
-  .legend {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 14px;
-    left: 350px;
-    right: -14px;
-    transform: none;
-  }
-}
-
-/* Clear of the buttons under the planet. */
-@media (min-width: 760px) {
-  .page:has(.legend) .toast {
-    bottom: 62px;
-  }
 }
 
 /* ---------- Phone. 760px is also where the planet engine switches layout. ---------- */
@@ -1208,64 +1015,14 @@ h2.panel-label {
     width: 140px;
   }
 
-  /* The planet is above these. It shrinks while searching, so results stay above the keyboard. */
-  .legend {
-    display: block;
-    position: static;
-    margin-top: 306px;
-    transform: none;
-  }
-
-  .legend:has(+ .searching) {
-    display: none;
-  }
-
-  .legend-row {
-    position: relative;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0;
-    margin: 0 -8px;
-  }
-
-  .legend-button {
-    min-height: 44px;
-    padding: 0 8px;
-  }
-
-  .legend-button .legend-count {
-    display: none;
-  }
-
-  .help-button {
-    width: 44px;
-    height: 44px;
-    background: var(--bg);
-  }
-
-  /* In the empty corners beside the planet. */
-  .tools {
-    position: absolute;
-    top: 252px;
-    left: -8px;
-    right: -8px;
-  }
-
-  .tools button:nth-last-child(2) {
-    margin-left: auto;
-  }
-
-  .tools button:only-child {
-    margin-left: auto;
-  }
-
-  .hint {
-    position: static;
-  }
-
+  /* The planet is above this. It shrinks while searching, so results stay above the keyboard. */
   .panel {
     width: auto;
-    padding-top: 14px;
+    padding-top: 312px;
+  }
+
+  .tool {
+    width: 44px;
   }
 
   .panel.searching {

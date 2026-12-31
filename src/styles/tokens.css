@@ -20,6 +20,8 @@
   --movies: #B196FF;
   --story: #F5E36B;
 
+  --radius: 10px;          /* buttons */
+
   --font-body: Figtree, 'Helvetica Neue', Arial, sans-serif;
   --font-display: Unbounded, 'Arial Black', sans-serif;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { PROGRESS, progressLabel } from '../constants.js';
+import { CATEGORIES, PROGRESS, progressLabel } from '../constants.js';
 import { progressSince } from '../history.js';
 import { describeItem, findExactly, hasStatus } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
@@ -7,17 +7,17 @@ import Marker from '../ui/Marker.jsx';
 import Star from '../ui/Star.jsx';
 import About from './About.jsx';
 import CommandBox from './CommandBox.jsx';
-import Legend from './Legend.jsx';
 import TitleDetails from './TitleDetails.jsx';
+import Tools from './Tools.jsx';
 
-const STATUS_NAME = { waiting: 'finished with more to come' };
+const STATUS_NAME = { waiting: 'with more to come' };
 const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 
 // The panel beside the planet: search, quick updates, filters and the matching titles.
 // `matches` is already filtered and in order. `picked` is false while the selected title is only the best match of a search.
 // `shared` is set when this is Kyle's list, which visitors can only look at.
 export default function PlanetScreen({
-  items, history, matches, query, status, category, selected, picked, hoveredId, onHover, hint, tools, counts, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onUpdate, onEdit, onCommand, onChoose, example, shared, onExample, searchRef,
+  items, history, matches, query, status, category, selected, picked, hoveredId, onHover, counts, onPick, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onUpdate, onEdit, onCommand, onChoose, example, shared, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const readOnly = example || Boolean(shared);
@@ -82,159 +82,162 @@ export default function PlanetScreen({
   }
 
   return (
-    <>
-      <Legend items={items} category={category} onCategory={onCategory} hint={hint && items.length > 0} {...tools} />
+    <div className={searching ? 'panel searching' : 'panel'}>
+      {shared && (
+        <>
+          <h2 className="panel-label">kyle's planet</h2>
+          {items.length > 0 && <p className="intro">{counts}<br /><About items={items} /></p>}
+        </>
+      )}
+      <label className={shared ? 'visually-hidden' : 'panel-label'} htmlFor="search">{isNew ? 'Build your planet.' : 'What are you looking for?'}</label>
+      {isNew && <p className="intro">Every anime you add becomes a point of light.</p>}
+      <div className="search">
+        <input
+          id="search"
+          ref={searchRef}
+          className="search-input"
+          placeholder={isNew ? 'enter your first anime' : 'search'}
+          autoComplete="off"
+          value={query}
+          onChange={(event) => onSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || !query) return;
+            event.preventDefault();
+            onSearch('');
+          }}
+        />
+        {query && <button type="button" className="search-clear" onClick={clearSearch}>clear</button>}
+      </div>
 
-      <div className={searching ? 'panel searching' : 'panel'}>
-        {shared && (
-          <>
-            <h2 className="panel-label">kyle's planet</h2>
-            {items.length > 0 && <p className="intro">{counts}<br /><About items={items} /></p>}
-          </>
-        )}
-        <label className={shared ? 'visually-hidden' : 'panel-label'} htmlFor="search">{isNew ? 'Build your planet.' : 'What are you looking for?'}</label>
-        {isNew && <p className="intro">Every anime you add becomes a point of light.</p>}
-        <div className="search">
-          <input
-            id="search"
-            ref={searchRef}
-            className="search-input"
-            placeholder={isNew ? 'enter your first anime' : 'search'}
-            autoComplete="off"
-            value={query}
-            onChange={(event) => onSearch(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape' || !query) return;
-              event.preventDefault();
-              onSearch('');
-            }}
-          />
-          {query && <button type="button" className="search-clear" onClick={clearSearch}>clear</button>}
+      {items.length > 0 && !readOnly && (
+        <CommandBox items={items} selected={selected} onCommand={onCommand} onChoose={onChoose} />
+      )}
+
+      {example && <p className="intro">This is an example, so nothing here is saved. Your own list starts empty.</p>}
+
+      {items.length > 0 && <div className="chips panel-filters" role="group" aria-label="Show by progress">
+        {[...PROGRESS, 'favorites'].map((name) => {
+          const count = inCategory.filter((item) => hasStatus(item, name)).length;
+          const on = status === name || (name === 'finished' && status === 'waiting');
+          return (
+            <Chip key={name} on={on} onClick={() => onFilter(on ? '' : name)}>
+              <Marker name={name} /> <span className={name === 'favorites' ? 'visually-hidden' : undefined}>{progressLabel(name)}</span> {count}
+            </Chip>
+          );
+        })}
+      </div>}
+
+      {!empty && (
+        <div className="panel-heading">
+          <h2><span role="status">{heading}</span></h2>
+          {/* The planet's continent names need a pointer. These do the same, and appear when reached by keyboard. */}
+          <div className="chips category-keys" role="group" aria-label="Show by category">
+            {CATEGORIES.map((name) => (
+              <Chip key={name} category={name} on={category === name} onClick={() => onCategory(name)}>{name}</Chip>
+            ))}
+          </div>
+          {outsideFilter && (searching || filterName) ? (
+            <button type="button" onClick={() => onSelect(null)}>Back to {searching ? 'results' : filterName}</button>
+          ) : status === 'finished' && inCategory.some((item) => hasStatus(item, 'waiting')) ? (
+            <button type="button" onClick={() => onFilter('waiting')}>Only with more to come</button>
+          ) : status === 'waiting' ? (
+            <button type="button" onClick={() => onFilter('finished')}>All finished</button>
+          ) : category && !searching && (
+            <button type="button" onClick={onAllCategories}>Show all categories</button>
+          )}
+          {items.length > 0 && <Tools onPick={onPick} />}
         </div>
+      )}
 
-        {items.length > 0 && !readOnly && (
-          <CommandBox items={items} selected={selected} onCommand={onCommand} onChoose={onChoose} />
-        )}
-
-        {example && <p className="intro">This is an example, so nothing here is saved. Your own list starts empty.</p>}
-
-        {items.length > 0 && <div className="chips panel-filters" role="group" aria-label="Show by progress">
-          {[...PROGRESS, 'favorites'].map((name) => {
-            const count = inCategory.filter((item) => hasStatus(item, name)).length;
-            const on = status === name || (name === 'finished' && status === 'waiting');
-            return (
-              <Chip key={name} on={on} onClick={() => onFilter(on ? '' : name)}>
-                <Marker name={name} /> <span className={name === 'favorites' ? 'visually-hidden' : undefined}>{progressLabel(name)}</span> {count}
-              </Chip>
-            );
-          })}
-        </div>}
-
-        {!empty && (
-          <div className="panel-heading">
-            <h2><span role="status">{heading}</span></h2>
-            {outsideFilter && (searching || filterName) ? (
-              <button type="button" onClick={() => onSelect(null)}>Back to {searching ? 'results' : filterName}</button>
-            ) : status === 'finished' && inCategory.some((item) => hasStatus(item, 'waiting')) ? (
-              <button type="button" onClick={() => onFilter('waiting')}>Only with more to come</button>
-            ) : status === 'waiting' ? (
-              <button type="button" onClick={() => onFilter('finished')}>All finished</button>
-            ) : category && !searching && (
-              <button type="button" onClick={onAllCategories}>Show all categories</button>
-            )}
+      {empty && shared ? (
+        <p className="not-found">{shared.failed ? 'This list could not load. Try again in a minute.' : shared.items ? 'Nothing here yet.' : 'Loading…'}</p>
+      ) : empty ? (
+        <div className="welcome">
+          <div className="chips">
+            <button type="button" className="switch-button" onClick={() => searchRef.current.focus()}>Add an anime</button>
+            <button type="button" className="edit-button" onClick={onExample}>Explore an example</button>
           </div>
-        )}
-
-        {empty && shared ? (
-          <p className="not-found">{shared.failed ? 'This list could not load. Try again in a minute.' : shared.items ? 'Nothing here yet.' : 'Loading…'}</p>
-        ) : empty ? (
-          <div className="welcome">
-            <div className="chips">
-              <button type="button" className="switch-button" onClick={() => searchRef.current.focus()}>Add an anime</button>
-              <button type="button" className="edit-button" onClick={onExample}>Explore an example</button>
-            </div>
-            <p>No account needed. Saved in this browser.</p>
-          </div>
-        ) : !searching && rows.length === 0 ? (
-          <p className="not-found">
-            {status === 'favorites' && !readOnly ? 'No favorites here yet. Press the star next to a title to add one.' : 'Nothing here yet.'}
-          </p>
-        ) : notFound && readOnly ? (
-          <p className="not-found">Not on this planet yet.</p>
-        ) : !notFound && (
-          <div className="title-list" ref={listRef}>
-            {rows.flatMap((item, i) => {
-              const on = item === selected;
-              const open = on && picked;
-              const startsGroup = grouped && item.progress !== rows[i - 1]?.progress;
-              return [
-                startsGroup && (
-                  <h3 key={item.progress} className="title-group">
-                    {progressLabel(item.progress)} {inCategory.filter((other) => other.progress === item.progress).length}
-                  </h3>
-                ),
-                <div
-                  key={item.id}
-                  className={['title-item', on && 'on', item.id === hoveredId && 'hovered'].filter(Boolean).join(' ')}
-                  style={{ '--tint': `var(--${item.category})` }}
-                  onPointerEnter={(event) => event.pointerType === 'mouse' && onHover(item.id)}
-                  onPointerLeave={() => onHover(null)}
-                  onFocus={(event) => event.target.matches(':focus-visible') && onHover(item.id)}
-                  onBlur={() => onHover(null)}
+          <p>No account needed. Saved in this browser.</p>
+        </div>
+      ) : !searching && rows.length === 0 ? (
+        <p className="not-found">
+          {status === 'favorites' && !readOnly ? 'No favorites here yet. Press the star next to a title to add one.' : 'Nothing here yet.'}
+        </p>
+      ) : notFound && readOnly ? (
+        <p className="not-found">Not on this planet yet.</p>
+      ) : !notFound && (
+        <div className="title-list" ref={listRef}>
+          {rows.flatMap((item, i) => {
+            const on = item === selected;
+            const open = on && picked;
+            const startsGroup = grouped && item.progress !== rows[i - 1]?.progress;
+            return [
+              startsGroup && (
+                <h3 key={item.progress} className="title-group">
+                  {progressLabel(item.progress)} {inCategory.filter((other) => other.progress === item.progress).length}
+                </h3>
+              ),
+              <div
+                key={item.id}
+                className={['title-item', on && 'on', item.id === hoveredId && 'hovered'].filter(Boolean).join(' ')}
+                style={{ '--tint': `var(--${item.category})` }}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && onHover(item.id)}
+                onPointerLeave={() => onHover(null)}
+                onFocus={(event) => event.target.matches(':focus-visible') && onHover(item.id)}
+                onBlur={() => onHover(null)}
+              >
+                <button
+                  type="button"
+                  id={`title-${item.id}`}
+                  className="title-row"
+                  aria-expanded={open}
+                  onClick={() => onSelect(open ? null : item.id)}
                 >
+                  <span className="title-dot" style={{ background: `var(--${item.category})` }} />
+                  <span>
+                    {item.title}
+                    {on && !picked && <span className="title-hint">{describeItem(item)}</span>}
+                  </span>
+                </button>
+                {readOnly && item.favorite && (
+                  <span className="star-button star-mark" role="img" aria-label="Favorite"><Star size={18} filled /></span>
+                )}
+                {!readOnly && (
                   <button
                     type="button"
-                    id={`title-${item.id}`}
-                    className="title-row"
-                    aria-expanded={open}
-                    onClick={() => onSelect(open ? null : item.id)}
+                    className="star-button"
+                    aria-label={`Favorite ${item.title}`}
+                    aria-pressed={Boolean(item.favorite)}
+                    onClick={() => onUpdate(item, { favorite: !item.favorite })}
                   >
-                    <span className="title-dot" style={{ background: `var(--${item.category})` }} />
-                    <span>
-                      {item.title}
-                      {on && !picked && <span className="title-hint">{describeItem(item)}</span>}
-                    </span>
+                    <Star size={18} filled={item.favorite} />
                   </button>
-                  {readOnly && item.favorite && (
-                    <span className="star-button star-mark" role="img" aria-label="Favorite"><Star size={18} filled /></span>
-                  )}
-                  {!readOnly && (
-                    <button
-                      type="button"
-                      className="star-button"
-                      aria-label={`Favorite ${item.title}`}
-                      aria-pressed={Boolean(item.favorite)}
-                      onClick={() => onUpdate(item, { favorite: !item.favorite })}
-                    >
-                      <Star size={18} filled={item.favorite} />
-                    </button>
-                  )}
-                  {open && <TitleDetails item={item} since={readOnly ? null : progressSince(history, item)} onUpdate={readOnly ? null : onUpdate} onEdit={onEdit} onClose={close} />}
-                </div>,
-              ];
-            })}
-          </div>
-        )}
+                )}
+                {open && <TitleDetails item={item} since={readOnly ? null : progressSince(history, item)} onUpdate={readOnly ? null : onUpdate} onEdit={onEdit} onClose={close} />}
+              </div>,
+            ];
+          })}
+        </div>
+      )}
 
-        {(notFound || (guessed && !picked)) && !readOnly && (
-          <>
-            <p className="not-found">{guessed ? 'Meant something new?' : 'Not on your planet yet.'} Pick a continent to add it as planned.</p>
-            <div className="chips">
-              {LANDING_CHOICES.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  className="land-button"
-                  style={{ background: `var(--${category})` }}
-                  onClick={() => onLand(category)}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </>
+      {(notFound || (guessed && !picked)) && !readOnly && (
+        <>
+          <p className="not-found">{guessed ? 'Meant something new?' : 'Not on your planet yet.'} Pick a continent to add it as planned.</p>
+          <div className="chips">
+            {LANDING_CHOICES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className="land-button"
+                style={{ background: `var(--${category})` }}
+                onClick={() => onLand(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 }

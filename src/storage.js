@@ -9,7 +9,6 @@ const PREFS_KEY = 'mega-list:prefs';
 const NOTE_KEY = 'mega-list:note';
 const HISTORY_KEY = 'mega-list:history';
 const BACKUP_KEY = 'mega-list:backed-up';
-const HINT_KEY = 'mega-list:hint-seen';
 const OWNER_KEY = 'mega-list:owner-key';
 const DEFAULT_PREFS = { groupBy: 'progress', category: 'shonen', progress: 'planned' };
 
@@ -139,23 +138,6 @@ export function savePrefs(prefs) {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Not worth a message: only the remembered chips are lost.
-  }
-}
-
-// Whether the "drag to spin" hint has done its job.
-export function loadHintSeen() {
-  try {
-    return localStorage.getItem(HINT_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
-export function saveHintSeen() {
-  try {
-    localStorage.setItem(HINT_KEY, 'yes');
-  } catch {
-    // Not worth a message: the hint only shows again next time.
   }
 }
 

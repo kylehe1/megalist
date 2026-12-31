@@ -7,20 +7,14 @@ Instead of a plain list, it opens on a slowly turning planet made of dots. Every
 ## The planet
 
 - **Each continent is a type of anime:** shonen (action and adventure), romance, story or movies. Each has its own color, and grows as you add more anime to it.
-- **Press a continent's name**, on the planet or under it, to light up only that continent and list only its anime. Press it again to see everything.
+- **Press a continent's name** to light up only that continent and list only its anime. Press it again to see everything.
 - **The ring around the planet** holds anime that haven't come out yet.
 - **Drag the planet** to spin it, and click a bright dot to see which anime it is. That also opens its details, where you can change whether you're watching it, plan to, or have finished it.
-- **Press the ? under the planet** to see what each kind of dot means.
+- **Press the ?** above the list to see what each kind of dot means, or **the dice** to get a random pick from the anime you've planned.
 - **Search for a title** and the planet turns to show you where it is. If it isn't there yet, pick a continent and watch it land.
 - **Press the star next to a title** to make it a favorite. It becomes a bigger, glowing star on the planet. Press it again to undo. The star button under the search box shows only your favorites, joined into your own constellation.
 - **Press finished, then "Only with more to come"**, to see the shows you've finished that are still going.
 - **Type a change in your own words**, such as "I'm watching blue box right now", "blue box is finished" or "move blue box to story". It makes the change for you, and you can undo it. If it isn't sure which anime you mean, it asks first. This works for one anime at a time, once it's on your list.
-
-The round buttons under the planet do a little more:
-
-- **Dice:** picks something for you from the anime you've planned.
-- **Full view:** hides everything but the planet. You can pause it, or just watch it turn.
-- **Arrow:** saves a picture of your planet as a wallpaper, a square image or a story.
 
 ## The list
 

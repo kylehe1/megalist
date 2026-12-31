@@ -3,12 +3,9 @@ import { readCommand } from './command.js';
 import exampleItems from './data/example.json';
 import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
-import FullView from './planet/FullView.jsx';
-import PictureDialog from './planet/PictureDialog.jsx';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
 import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
-import { loadHintSeen, saveHintSeen } from './storage.js';
 import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
 import { useAnimeList } from './useAnimeList.js';
@@ -33,16 +30,11 @@ export default function App() {
   const [category, setCategory] = useState(''); // the only continent lit up, or '' for all
   const [selectedId, setSelectedId] = useState(null);
   const [picked, setPicked] = useState(false); // false while the selected title is only a search's best match
-  const [hint, setHint] = useState(() => !loadHintSeen());
   const [landing, setLanding] = useState(null); // { id } of a title to drop onto the planet
   const selected = items.find((item) => item.id === selectedId); // undefined once it is removed
 
   const [hoveredId, setHoveredId] = useState(null); // the title under the pointer, in the list or on the planet
   const [crowd, setCrowd] = useState([]); // ids of titles too close together for a finger to tell apart
-  const [fullView, setFullView] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [picturing, setPicturing] = useState(false);
-  const planetRef = useRef(null);
 
   const matches = useMemo(() => listForPlanet(items, { query, status, category }), [items, query, status, category]);
   const lit = useMemo(
@@ -74,18 +66,6 @@ export default function App() {
     setCrowd([]);
     setSelectedId(id);
     setPicked(id != null);
-  }
-
-  // Once the planet has been used, the hint under it has done its job.
-  function hideHint() {
-    if (!hint) return;
-    setHint(false);
-    saveHintSeen();
-  }
-
-  function selectOnPlanet(id) {
-    if (id != null) hideHint();
-    select(id);
   }
 
   function search(text) {
@@ -136,12 +116,6 @@ export default function App() {
     const choices = others.length ? others : planned;
     if (choices.length) select(choices[Math.floor(Math.random() * choices.length)].id);
     else list.showMessage('Nothing planned to pick from here');
-  }
-
-  function leaveFullView() {
-    setFullView(false);
-    setPaused(false);
-    keepFocus();
   }
 
   function openList(title) {
@@ -201,18 +175,13 @@ export default function App() {
     <div className="page">
       {/* Stays on the page behind the list view, so the planet comes back at the same angle. */}
       <PlanetCanvas
-        planetRef={planetRef}
         data={{
-          items, status, category, hoveredId, lit, paused, query: cleanTitle(query), selectedId: selected?.id ?? null,
-          compact: onPlanet && !fullView && query.trim() !== '', cinema: fullView,
+          items, status, category, hoveredId, lit, query: cleanTitle(query), selectedId: selected?.id ?? null,
+          compact: onPlanet && query.trim() !== '',
         }}
         on={{
-          select: selectOnPlanet,
-          category(name) {
-            hideHint();
-            pickCategory(name);
-          },
-          drag: hideHint,
+          select,
+          category: pickCategory,
           hover: setHoveredId,
           crowd: setCrowd,
         }}
@@ -221,9 +190,7 @@ export default function App() {
         visible={onPlanet}
       />
 
-      {fullView && <FullView paused={paused} onPause={() => setPaused(!paused)} onExit={leaveFullView} />}
-
-      <header className="header" hidden={fullView}>
+      <header className="header">
         <div className="brand">
           <h1 className="wordmark">mega list</h1>
           {!IS_SHARED_PAGE && <SecretNote />}
@@ -238,7 +205,7 @@ export default function App() {
       </header>
 
       <main className="main" ref={mainRef} tabIndex={-1}>
-        {fullView ? null : onPlanet ? (
+        {onPlanet ? (
           <PlanetScreen
             items={items}
             history={list.history}
@@ -250,13 +217,8 @@ export default function App() {
             picked={picked}
             hoveredId={hoveredId}
             onHover={setHoveredId}
-            hint={hint}
             counts={counts}
-            tools={{
-              onPick: pickForMe,
-              onFullView: () => setFullView(true),
-              onPicture: () => setPicturing(true),
-            }}
+            onPick={pickForMe}
             onSearch={search}
             onFilter={filter}
             onCategory={pickCategory}
@@ -305,23 +267,13 @@ export default function App() {
           {crowd.map((id) => {
             const item = items.find((other) => other.id === id);
             return item && (
-              <button key={id} type="button" onClick={() => selectOnPlanet(id)}>
+              <button key={id} type="button" onClick={() => select(id)}>
                 <span className="title-dot" style={{ background: `var(--${item.category})` }} /> {item.title}
               </button>
             );
           })}
           <button type="button" onClick={() => setCrowd([])}>Close</button>
         </div>
-      )}
-
-      {picturing && (
-        <PictureDialog
-          takePicture={(options) => planetRef.current.picture(options)}
-          name={IS_SHARED_PAGE ? "kyle's planet" : ''}
-          counts={counts}
-          address={IS_SHARED_PAGE ? 'megalist.vercel.app/kyle' : 'megalist.vercel.app'}
-          onClose={() => setPicturing(false)}
-        />
       )}
 
       {/* Always on the page, so screen readers announce what appears inside it. */}
