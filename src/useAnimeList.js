@@ -38,7 +38,7 @@ export function listReducer(state, action) {
       // Restoring is not watching, so it adds no events. A backup without dates keeps the ones already here.
       const ids = new Set(action.items.map((item) => item.id));
       const history = action.history ?? state.history.filter((event) => ids.has(event.id));
-      return change(action.items, `Restored ${action.items.length} anime`, { history });
+      return change(action.items, `Restored ${action.items.length} ${action.items.length === 1 ? 'title' : 'titles'}`, { history });
     }
     case 'message':
       return { ...state, toast: toast(action.message) };

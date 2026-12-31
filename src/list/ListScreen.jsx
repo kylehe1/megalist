@@ -195,7 +195,7 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
   }
   const reminder = items.length >= backupCount + REMIND_EVERY && (
     <p className="backup-reminder">
-      You have {items.length} anime, saved only in this browser. A backup keeps them safe.{' '}
+      You have {items.length} titles, saved only in this browser. A backup keeps them safe.{' '}
       {isPhone && <button type="button" onClick={download}>Download backup</button>}
       <button type="button" onClick={stopReminding}>Not now</button>
     </p>
@@ -208,9 +208,9 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
         <div className="library-top">
           <h1 id="library-heading" tabIndex={-1}>my library</h1>
           <span className={query ? 'library-count matching' : 'library-count'} role="status">
-            {query ? `${shown.length} matching` : <>{items.length}<span className="visually-hidden"> anime</span></>}
+            {query ? `${shown.length} matching` : <>{items.length}<span className="visually-hidden"> titles</span></>}
           </span>
-          <button id="library-add" type="button" className="library-primary" onClick={startNew}><Icon name="plus" />Add anime</button>
+          <button id="library-add" type="button" className="library-primary" onClick={startNew}><Icon name="plus" />Add</button>
         </div>
 
         <div className="library-tools">
@@ -268,7 +268,7 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
           );
         })}
         {query && shown.length === 0 && <p className="library-empty">Not in your library yet. Press Enter to add it.</p>}
-        {!query && items.length === 0 && <p className="library-empty">Your library is empty. Use Add anime to start it.</p>}
+        {!query && items.length === 0 && <p className="library-empty">Your library is empty. Press Add to start it.</p>}
         {isPhone && backup}
       </section>
 
@@ -276,7 +276,7 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
         ref={editorRef}
         className={sheet ? 'editor-wrap open' : 'editor-wrap'}
         role={sheet ? 'dialog' : undefined}
-        aria-label={sheet ? (adding ? 'New anime' : 'Edit anime') : undefined}
+        aria-label={sheet ? (adding ? 'New' : 'Edit') : undefined}
         onClick={(event) => sheet && event.target === event.currentTarget && close()}
       >
         <Editor

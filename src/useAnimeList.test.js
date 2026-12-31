@@ -14,7 +14,7 @@ it.each([
   [{ type: 'update', item: blueBox, changes: { favorite: true } }, 'blue box added to favorites', 72],
   [{ type: 'update', item: blueBox, changes: { progress: 'finished', category: 'story', favorite: true } }, 'blue box updated', 72],
   [{ type: 'remove', item: blueBox }, 'Removed blue box', 71],
-  [{ type: 'restore', items: [newItem] }, 'Restored 1 anime', 1],
+  [{ type: 'restore', items: [newItem] }, 'Restored 1 title', 1],
 ])('makes a change and undoes it: %j', (action, message, count) => {
   const changed = listReducer(start, action);
   expect(changed.items).toHaveLength(count);

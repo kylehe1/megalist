@@ -96,7 +96,7 @@ export default function PlanetScreen({
           id="search"
           ref={searchRef}
           className="search-input"
-          placeholder={isNew ? 'enter your first anime' : 'search'}
+          placeholder={isNew ? 'enter your first title' : 'search'}
           autoComplete="off"
           value={query}
           onChange={(event) => onSearch(event.target.value)}
@@ -154,7 +154,7 @@ export default function PlanetScreen({
       ) : empty ? (
         <div className="welcome">
           <div className="chips">
-            <button type="button" className="switch-button" onClick={() => searchRef.current.focus()}>Add an anime</button>
+            <button type="button" className="switch-button" onClick={() => searchRef.current.focus()}>Add a title</button>
             <button type="button" className="edit-button" onClick={onExample}>Explore an example</button>
           </div>
           <p>No account needed. Saved in this browser.</p>

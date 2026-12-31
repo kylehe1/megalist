@@ -22,7 +22,7 @@ Press **Add or edit** to open your library, with every title on one page. There 
 
 - **Search** for a title, and group the list by progress or by type
 - **Press a title** to change its progress, type or series status, or make it a favorite. Nothing changes until you press **Save changes**
-- **Press Add anime** to add a new one. To add several in a row, press Enter after each title
+- **Press Add** to add a new one. To add several in a row, press Enter after each title
 - **Use the quick buttons** beside a title: Start when you begin watching, Finish when you're done, and It's out when it has been released
 - **Remove** a title, and undo it if you change your mind
 

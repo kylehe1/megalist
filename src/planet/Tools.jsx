@@ -31,13 +31,13 @@ export default function Tools({ onPick }) {
 
       <div id="help" className="help" popover="auto">
         <h2>How the planet works</h2>
-        <p>Every anime is a bright dot. Its color and continent show its category.</p>
+        <p>Every title is a bright dot. Its color and continent show its category.</p>
         <ul>
           {[...PROGRESS, 'favorites'].map((name) => (
             <li key={name}><Marker name={name} /> <span><b>{progressLabel(name)}</b> {MEANING[name]}</span></li>
           ))}
         </ul>
-        <p>Drag the planet to turn it, and select a dot to see which anime it is.</p>
+        <p>Drag the planet to turn it, and select a dot to see which title it is.</p>
         <p>Select a continent's name to see only its titles. Select it again to see everything.</p>
         <button type="button" className="edit-button" popoverTarget="help" popoverTargetAction="hide">Got it</button>
       </div>

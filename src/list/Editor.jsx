@@ -8,9 +8,9 @@ import Sky from './Sky.jsx';
 export default function Editor({ adding, values, dirty, note, onChange, onSave, onAddAnother, onDiscard, onRemove, onClose }) {
   const noSeries = adding && values.progress !== 'finished';
   return (
-    <aside className="editor" aria-label={adding ? 'New anime' : 'Edit anime'}>
+    <aside className="editor" aria-label={adding ? 'New' : 'Edit'}>
       <Sky category={values.category} />
-      <div className="editor-eyebrow">{adding ? 'New anime' : 'Edit'}</div>
+      <div className="editor-eyebrow">{adding ? 'New' : 'Edit'}</div>
       <button type="button" className="editor-round editor-close" aria-label="Close editor" onClick={onClose}>
         <Icon name="close" />
       </button>
@@ -23,9 +23,9 @@ export default function Editor({ adding, values, dirty, note, onChange, onSave, 
               <input
                 id="editor-title"
                 className="editor-input"
-                aria-label="Anime title"
+                aria-label="Title"
                 aria-describedby="editor-note"
-                placeholder="Anime title"
+                placeholder="Title"
                 autoComplete="off"
                 value={values.title}
                 onChange={(event) => onChange({ title: event.target.value })}
@@ -86,7 +86,7 @@ export default function Editor({ adding, values, dirty, note, onChange, onSave, 
             <button type="button" className="editor-quiet editor-remove" onClick={onRemove}><Icon name="trash" />Remove</button>
           )}
           {dirty && <button type="button" className="editor-quiet editor-discard" onClick={onDiscard}>Discard</button>}
-          <button type="button" className="library-primary" onClick={onSave}>{adding ? 'Add anime' : 'Save changes'}</button>
+          <button type="button" className="library-primary" onClick={onSave}>{adding ? 'Add' : 'Save changes'}</button>
         </div>
       </div>
     </aside>
