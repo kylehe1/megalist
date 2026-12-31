@@ -30,19 +30,23 @@ export const CATEGORY_COLORS = {
 
 const BG = '#04060E';
 const OCEAN = 4;
+const HIDDEN = -1; // a dot that is in the ocean but not shown there
 const TAU = Math.PI * 2;
 
-// Each category is a continent: a center point on the sphere plus a size.
+// Each category is a continent around a center point on the sphere. It grows with its number of titles.
 const LANDS = [
-  { key: 'romance', hues: ['#FF7FAE', '#FF5C8A', '#FFB3D1'], center: [0.6, 0.3, 0.75], size: 1.08 },
-  { key: 'shonen', hues: ['#FF9A3C', '#FF6B3D', '#FFC46B'], center: [-0.8, 0.3, 0.4], size: 0.92 },
-  { key: 'movies', hues: ['#B196FF', '#8B6BFF', '#E3A8FF'], center: [-0.1, -0.85, 0.4], size: 0.72 },
-  { key: 'story', hues: ['#F5E36B', '#C9E85A', '#FFF3B0'], center: [0.3, 0.3, -0.9], size: 0.76 },
+  { key: 'romance', hues: ['#FF7FAE', '#FF5C8A', '#FFB3D1'], center: [0.6, 0.3, 0.75] },
+  { key: 'shonen', hues: ['#FF9A3C', '#FF6B3D', '#FFC46B'], center: [-0.8, 0.3, 0.4] },
+  { key: 'movies', hues: ['#B196FF', '#8B6BFF', '#E3A8FF'], center: [-0.1, -0.85, 0.4] },
+  { key: 'story', hues: ['#F5E36B', '#C9E85A', '#FFF3B0'], center: [0.3, 0.3, -0.9] },
 ].map((l) => {
   const n = Math.hypot(...l.center);
   return { ...l, center: l.center.map((v) => v / n) };
 });
 const OCEAN_HUES = ['#4C6FC4', '#3E5BA8', '#6C8FE0'];
+const MAX_SIZE = 1.15;
+// 0 titles: 0.5, 5: 0.66, 20: 0.87, 40: 0.97, 80: 1.05. Quick at first, then slower, so no continent takes over.
+const sizeFor = (titles) => 0.5 + ((MAX_SIZE - 0.5) * titles) / (titles + 15);
 const REST_AFTER_DRAG = 2500; // milliseconds
 const SLOTS = 120; // title positions on each continent
 const EXTRA_SLOTS = 60; // more positions, only used once the first ones are full
@@ -50,6 +54,17 @@ const RING_SLOTS = 24; // and as many extra ones between them
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+const angleTo = (center, p) => Math.acos(clamp(p[0] * center[0] + p[1] * center[1] + p[2] * center[2], -1, 1));
+
+// Moves a point straight toward or away from a center, along the sphere.
+function stretch(center, p, by) {
+  const angle = angleTo(center, p);
+  if (angle < 1e-6) return p;
+  const a = Math.sin(angle * (1 - by)) / Math.sin(angle);
+  const b = Math.sin(angle * by) / Math.sin(angle);
+  return p.map((v, i) => center[i] * a + v * b);
+}
 
 // Adds a five-pointed star to the current path.
 function starPath(ctx, x, y, r) {
@@ -80,55 +95,63 @@ function buildWorld(count) {
     0.13 * Math.sin(5.1 * x + 2.3 * z) + 0.1 * Math.sin(7.7 * y - 4.1 * x + 1) +
     0.07 * Math.sin(13 * z + 9 * y) + 0.04 * Math.sin(23 * x - 19 * z);
 
-  // Dots: evenly spread over a sphere, slightly jittered. Land keeps all of them, ocean keeps about 30%.
+  // Dots: evenly spread over a sphere, slightly jittered. Land shows all of them, ocean about 30%.
+  // Three shades in soft patches, so land is never one flat color.
   const dots = [];
-  const indexOf = new Array(count);
   for (let i = 0; i < count; i++) {
     const y = 1 - (2 * (i + 0.5)) / count;
     const r = Math.sqrt(1 - y * y);
     const a = i * golden;
     const j = () => (rnd() - 0.5) * 0.022;
     const p = [Math.cos(a) * r + j(), y + j(), Math.sin(a) * r + j()];
-    let land = OCEAN;
-    let nearest = 9;
-    LANDS.forEach((l, k) => {
-      const dot = p[0] * l.center[0] + p[1] * l.center[1] + p[2] * l.center[2];
-      const d = Math.acos(clamp(dot, -1, 1)) / l.size;
-      if (d < nearest) { nearest = d; land = k; }
+    const u = Math.sin(6 * p[0] + 4 * p[1]) + Math.sin(8 * p[2] - 5 * p[1]) + (rnd() - 0.5) * 1.6;
+    dots.push({
+      p, land: HIDDEN, height: 1, angles: LANDS.map((l) => angleTo(l.center, p)),
+      shade: u > 0.75 ? 2 : u < -0.65 ? 1 : 0, inOcean: rnd() < 0.3, lift: 0.035 * rnd(), phase: rnd() * TAU, size: 0.65 + rnd() * 0.8,
     });
-    const isLand = nearest + coast(...p) < 0.93;
-    if (!isLand && rnd() > 0.3) continue;
-    indexOf[i] = dots.length;
-    dots.push({ p, land: isLand ? land : OCEAN, d: nearest, height: isLand ? 1 + 0.035 * rnd() : 0.985, phase: rnd() * TAU, size: 0.65 + rnd() * 0.8 });
   }
 
-  // Three shades per continent, in soft patches, so land is never one flat color.
-  const groups = [];
-  for (let k = 0; k <= OCEAN; k++) for (let v = 0; v < 3; v++) groups.push({ land: k, hue: (k === OCEAN ? OCEAN_HUES : LANDS[k].hues)[v], ids: [] });
-  dots.forEach((q, i) => {
-    const u = Math.sin(6 * q.p[0] + 4 * q.p[1]) + Math.sin(8 * q.p[2] - 5 * q.p[1]) + (rnd() - 0.5) * 1.6;
-    groups[q.land * 3 + (u > 0.75 ? 2 : u < -0.65 ? 1 : 0)].ids.push(i);
-  });
-
-  // Faint threads between neighbouring dots on the same continent.
-  const links = [];
+  // Neighbours that get a faint thread between them when both are on the same continent.
+  const pairs = [];
   for (let i = 0; i < count; i++) {
-    const a = indexOf[i];
-    if (a === undefined || dots[a].land === OCEAN || rnd() < 0.3) continue;
+    if (rnd() < 0.3) continue;
     let best = -1;
     let min = 0.07;
     for (const step of [89, 144, 233, 377, 610]) {
-      const b = indexOf[i + step];
-      if (b === undefined || dots[b].land !== dots[a].land) continue;
-      const d = dist(dots[a].p, dots[b].p);
-      if (d < min) { min = d; best = b; }
+      if (i + step >= count) continue;
+      const d = dist(dots[i].p, dots[i + step].p);
+      if (d < min) { min = d; best = i + step; }
     }
-    if (best >= 0) links.push([a, best, dots[a].land]);
+    if (best >= 0) pairs.push([i, best]);
   }
 
-  // Well spaced places where titles can sit.
-  const slots = LANDS.map((_, k) => {
-    const pool = dots.filter((q) => q.land === k && q.d < 0.8).map((q) => q.p);
+  const groups = [];
+  for (let k = 0; k <= OCEAN; k++) for (let v = 0; v < 3; v++) groups.push({ land: k, hue: (k === OCEAN ? OCEAN_HUES : LANDS[k].hues)[v], ids: [] });
+  const links = LANDS.map(() => []);
+
+  // Decides which dots are land for these continent sizes. The coast is stretched along, so each shape stays the same.
+  function shape(sizes) {
+    for (const g of groups) g.ids = [];
+    dots.forEach((q, i) => {
+      let land = 0;
+      let d = 9;
+      sizes.forEach((size, k) => { if (q.angles[k] / size < d) { d = q.angles[k] / size; land = k; } });
+      const isLand = d < 0.58 || (d < 1.28 && d + coast(...stretch(LANDS[land].center, q.p, MAX_SIZE / sizes[land])) < 0.93);
+      q.land = isLand ? land : q.inOcean ? OCEAN : HIDDEN;
+      q.height = isLand ? 1 + q.lift : 0.985;
+      if (q.land !== HIDDEN) groups[q.land * 3 + q.shade].ids.push(i);
+    });
+    for (const list of links) list.length = 0;
+    for (const pair of pairs) {
+      const { land } = dots[pair[0]];
+      if (links[land] && dots[pair[1]].land === land) links[land].push(pair);
+    }
+  }
+
+  // Well spaced places where titles can sit, picked with every continent at its largest.
+  shape(LANDS.map(() => MAX_SIZE));
+  const pools = LANDS.map((_, k) => dots.filter((q) => q.land === k && q.angles[k] / MAX_SIZE < 0.8).map((q) => q.p));
+  const slots = pools.map((pool) => {
     const out = [];
     for (let gap = 0.2; out.length < SLOTS && gap > 0.02; gap *= 0.82) {
       for (const p of pool) {
@@ -149,13 +172,13 @@ function buildWorld(count) {
   const sparks = Array.from({ length: 46 }, () => {
     const a = Math.floor(rnd() * 4);
     const b = rnd() < 0.6 ? a : Math.floor(rnd() * 4);
-    const pick = (list) => list[Math.floor(rnd() * list.length)];
-    return { from: pick(slots[a]), to: pick(slots[b]), land: a, offset: rnd(), speed: 0.05 + rnd() * 0.07 };
+    const pick = (land) => [land, Math.floor(rnd() * SLOTS)];
+    return { from: pick(a), to: pick(b), land: a, offset: rnd(), speed: 0.05 + rnd() * 0.07 };
   });
 
   // Extra places, each in the emptiest spot left. Added last, so everything above stays as it was.
   slots.forEach((out, k) => {
-    const pool = dots.filter((q) => q.land === k && q.d < 0.8).map((q) => q.p);
+    const pool = pools[k];
     const room = pool.map((p) => Math.min(...out.map((o) => dist(p, o))));
     for (let i = 0; i < EXTRA_SLOTS; i++) {
       const next = pool[room.indexOf(Math.max(...room))];
@@ -163,7 +186,7 @@ function buildWorld(count) {
       pool.forEach((p, j) => { room[j] = Math.min(room[j], dist(p, next)); });
     }
   });
-  return { dots, groups, links, slots, ring, stars, sparks };
+  return { dots, groups, links, slots, ring, stars, sparks, shape };
 }
 
 export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {}, spin = 1, dotCount = 25000 } = {}) {
@@ -177,7 +200,10 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let data = { items: [], query: '', status: '', category: '', selectedId: null };
-  let places = new Map(); // id -> { zone, slot, p }
+  let places = new Map(); // id -> { zone, slot }, plus p on the ring
+  let sizes = null; // of each continent right now. They glide to `goalSizes`.
+  let goalSizes = null;
+  let spots = []; // world.slots, moved to fit the current sizes
   const landing = new Map(); // id -> start time
   const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0, names: 1 };
   const shade = [...LANDS, 'ocean'].map(() => 1); // how lit each continent is, and the ocean last
@@ -221,17 +247,22 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       if (slot === total) slot = start; // completely full, so this one shares a spot
       use(zone, slot);
       const a = ((slot < size ? slot : slot + 0.5) / size) * TAU;
-      const p = list ? list[slot].map((v) => v * 1.03) : [Math.cos(a) * 1.45, 0, Math.sin(a) * 1.45];
-      next.set(item.id, { zone, slot, p });
+      next.set(item.id, { zone, slot, p: list ? null : [Math.cos(a) * 1.45, 0, Math.sin(a) * 1.45] });
     }
     places = next;
+  }
+
+  function resize(next) {
+    sizes = next;
+    world.shape(sizes);
+    spots = world.slots.map((list, k) => list.map((p) => stretch(LANDS[k].center, p, sizes[k] / MAX_SIZE)));
   }
 
   function turnWithRing(p) {
     const cos = Math.cos(ringTurn), sin = Math.sin(ringTurn);
     return [p[0] * cos + p[2] * sin, p[1], -p[0] * sin + p[2] * cos];
   }
-  const spotOf = (place) => (place.zone === 'ring' ? turnWithRing(place.p) : place.p);
+  const spotOf = (place) => (place.zone === 'ring' ? turnWithRing(place.p) : spots[LANDS.findIndex((l) => l.key === place.zone)][place.slot].map((v) => v * 1.03));
 
   const isLit = (item) => {
     const q = data.query.trim().toLowerCase();
@@ -244,7 +275,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   function draw(now) {
     const cw = canvas.clientWidth;
     const ch = canvas.clientHeight;
-    if (!visible || !cw || !ch) return;
+    if (!visible || !cw || !ch || !sizes) return;
     W = cw;
     H = ch;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -258,6 +289,9 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     last = t;
     const tm = still ? 0 : t;
     const ease = still ? 1 : 1 - Math.pow(0.02, dt);
+    if (sizes.some((size, k) => size !== goalSizes[k])) {
+      resize(sizes.map((size, k) => (Math.abs(goalSizes[k] - size) < 0.001 ? goalSizes[k] : size + (goalSizes[k] - size) * ease)));
+    }
     const picky = !!(data.query.trim() || data.status);
 
     // Camera: glide to the goal, or drift.
@@ -313,6 +347,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
 
     for (let i = 0; i < n; i++) {
       const q = dots[i];
+      if (q.land === HIDDEN) continue;
       const s = project(q.p, q.height + 0.012 * Math.sin(tm * 1.3 + q.phase));
       X[i] = s[0]; Y[i] = s[1]; Z[i] = s[2];
     }
@@ -323,8 +358,8 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
         ctx.strokeStyle = LANDS[k].hues[0];
         ctx.globalAlpha = (front ? 0.24 : 0.06) * glow(k);
         ctx.beginPath();
-        for (const [a, b, land] of world.links) {
-          if (land === k && Z[a] > 0 === front) { ctx.moveTo(X[a], Y[a]); ctx.lineTo(X[b], Y[b]); }
+        for (const [a, b] of world.links[k]) {
+          if (Z[a] > 0 === front) { ctx.moveTo(X[a], Y[a]); ctx.lineTo(X[b], Y[b]); }
         }
         ctx.stroke();
       }
@@ -357,10 +392,11 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     for (const f of world.sparks) {
       const u = (f.offset + tm * f.speed) % 1;
       ctx.fillStyle = LANDS[f.land].hues[0];
+      const [from, to] = [f.from, f.to].map(([land, slot]) => spots[land][slot]);
       for (let j = 0; j < 7; j++) {
         const v = u - j * 0.012;
         if (v < 0) continue;
-        const p = f.from.map((a, i) => a + (f.to[i] - a) * v);
+        const p = from.map((a, i) => a + (to[i] - a) * v);
         const m = Math.hypot(...p) || 1;
         const s = project(p.map((a) => a / m), 1.03 + 0.2 * Math.sin(Math.PI * v));
         ctx.globalAlpha = (s[2] > 0 ? 0.9 : 0.15) * (1 - j / 7) * (1 - 0.55 * cam.dim) * shade[f.land];
@@ -536,14 +572,17 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   return {
     setData(next) {
       data = { ...data, ...next };
-      if (next.items) placeItems(next.items);
+      if (!next.items) return;
+      placeItems(next.items);
+      goalSizes = LANDS.map((l) => sizeFor(next.items.filter((item) => zoneOf(item) === l.key).length)); // the ring's titles don't count
+      if (!sizes) resize(goalSizes);
     },
     focus(id) {
       const land = LANDS.find((l) => l.key === data.category);
-      const place = id != null ? places.get(id) : land && { zone: land.key, p: land.center };
-      if (!place) { goal = null; return; }
-      const p = spotOf(place);
-      const onRing = place.zone === 'ring';
+      const place = id != null ? places.get(id) : null;
+      if (id != null ? !place : !land) { goal = null; return; }
+      const p = place ? spotOf(place) : land.center;
+      const onRing = place?.zone === 'ring';
       let yaw = Math.atan2(-p[0], p[2]);
       yaw += Math.round((cam.yaw - yaw) / TAU) * TAU; // shortest way round
       goal = {
