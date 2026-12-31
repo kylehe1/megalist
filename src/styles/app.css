@@ -461,8 +461,30 @@ h2.panel-label {
 
 .title-list {
   max-height: 620px;
-  margin: 0 -10px -20px; /* down to nearly the window's edge */
+  margin: 0 -10px;
   overflow-y: auto;
+}
+
+/* Where the list ends: titles fade out just above a short line, with clear space below it. */
+@media (min-width: 760px) {
+  .panel:has(.title-list) {
+    padding-bottom: 32px;
+  }
+
+  .title-list {
+    padding-bottom: 14px;
+    mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+  }
+
+  .panel:has(.title-list)::after {
+    content: '';
+    flex: none;
+    width: 48px;
+    height: 2px;
+    margin-top: 12px;
+    border-radius: 1px;
+    background: var(--line-strong);
+  }
 }
 
 .title-group {
@@ -926,7 +948,6 @@ h2.panel-label {
 
   .title-list {
     max-height: none;
-    margin-bottom: 0;
   }
 
   .chip,
