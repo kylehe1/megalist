@@ -2,6 +2,7 @@ import { CATEGORIES, PROGRESS, progressLabel, SERIES } from '../constants.js';
 import Marker from '../ui/Marker.jsx';
 import Star from '../ui/Star.jsx';
 import Icon from './Icon.jsx';
+import Installments from './Installments.jsx';
 import Sky from './Sky.jsx';
 
 // The panel beside the list, or the sheet over it on a phone. Shows `values`: a title with its unsaved
@@ -79,6 +80,8 @@ export default function Editor({ adding, values, dirty, note, onChange, onSave, 
             <Icon name="down" />
           </label>
         </div>
+
+        <Installments key={values.id ?? 'new'} titleId={values.id ?? ''} list={values.installments} onChange={onChange} />
 
         <div className="editor-actions">
           {adding ? (

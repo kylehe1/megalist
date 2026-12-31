@@ -1,5 +1,7 @@
 // Pure functions for working with the list. No React and no saving in here.
+import { arrange } from './constellation.js';
 import { CATEGORIES, PROGRESS, progressLabel } from './constants.js';
+import { describeInstallments, tidyLabels } from './installments.js';
 
 export function cleanTitle(text) {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -29,16 +31,19 @@ export function searchTitles(items, text) {
 }
 
 // Returns a complete new item, or null if the title is blank or already on the list.
-export function createItem(items, { title, category, progress, series = '', favorite = false }) {
+export function createItem(items, { title, category, progress, series = '', favorite = false, installments }) {
   const cleaned = cleanTitle(title);
   if (!cleaned || findByTitle(items, cleaned)) return null;
+  const id = crypto.randomUUID();
   return {
-    id: crypto.randomUUID(),
+    id,
     title: cleaned,
     category,
     progress,
     series: progress === 'finished' ? series : '',
     ...(favorite && { favorite }),
+    // Their stars are placed again, because the title has its own id only now.
+    ...(installments && { installments: arrange(id, tidyLabels(installments).map(({ x, y, ...entry }) => entry)) }),
     createdAt: Date.now(),
   };
 }
@@ -113,11 +118,15 @@ export function describeChange(item, changes) {
   if (changes.category) return `${title} · ${item.category} → ${changes.category}`;
   if (changes.series) return `${title} · ${seriesText(changes.series)}`;
   if ('favorite' in changes) return `${title} ${changes.favorite ? 'added to' : 'removed from'} favorites`;
+  if ('installments' in changes) return `${title} · ${describeInstallments(item.installments, changes.installments)}`;
   return `${title} updated`;
 }
 
 // Unsaved edits to one title, as { field: [the value it had, the new value] }.
 const valueOf = (item, field) => (field === 'favorite' ? Boolean(item.favorite) : item[field]);
+
+// Compares what is in them, because another tab or a restored backup brings equal lists that are new objects.
+const same = (a, b) => a === b || (typeof a === 'object' && JSON.stringify(a) === JSON.stringify(b));
 
 export function editDraft(item, draft, changes) {
   const edits = Object.entries(changes).map(([field, value]) => [field, [valueOf(item, field), value]]);
@@ -129,7 +138,7 @@ export function editDraft(item, draft, changes) {
 export function draftChanges(item, draft = {}) {
   return Object.fromEntries(
     Object.entries(draft)
-      .filter(([field, [from, to]]) => from === valueOf(item, field) && to !== from)
+      .filter(([field, [from, to]]) => same(from, valueOf(item, field)) && !same(to, from))
       .map(([field, [, to]]) => [field, to]),
   );
 }

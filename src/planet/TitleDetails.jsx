@@ -1,4 +1,5 @@
 import { PROGRESS, progressLabel } from '../constants.js';
+import { installmentSummary } from '../installments.js';
 import { describeItem } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
 
@@ -6,7 +7,7 @@ const SINCE = { 'in progress': 'started', finished: 'finished' };
 
 // What opens under a selected title. On a phone it is a sheet at the bottom of the screen instead.
 // Without onUpdate it only informs. `since` is when it got its current progress, if that is known.
-export default function TitleDetails({ item, since, onUpdate, onEdit, onClose }) {
+export default function TitleDetails({ item, since, onUpdate, onEdit, onExplore, onStartSeries, onClose }) {
   return (
     <div className="details" role="group" aria-label={`About ${item.title}`}>
       <p className="details-title">{item.title}</p>
@@ -23,6 +24,12 @@ export default function TitleDetails({ item, since, onUpdate, onEdit, onClose })
           ))}
         </div>
       )}
+      {item.installments && (
+        <div className="details-series">
+          <button type="button" id="explore-series" className="explore-button" onClick={onExplore}>Explore series</button>
+          <span>{installmentSummary(item.installments)}</span>
+        </div>
+      )}
       <div className="details-actions">
         {onUpdate && (
           <>
@@ -30,6 +37,7 @@ export default function TitleDetails({ item, since, onUpdate, onEdit, onClose })
               {item.favorite ? 'Remove favorite' : 'Favorite'}
             </button>
             <button type="button" onClick={onEdit}>Edit title</button>
+            {!item.installments && <button type="button" id="explore-series" onClick={onStartSeries}>Add seasons</button>}
           </>
         )}
         <button type="button" onClick={onClose}>Close</button>

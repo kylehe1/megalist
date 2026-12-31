@@ -3,9 +3,10 @@
  * The dotted planet from the Mega List design. Plain canvas 2D, no dependencies.
  *
  * const planet = createPlanet(canvas, { onSelect, onCategory, onHover, onCrowd });
- * planet.setData({ items, query, status, category, selectedId, hoveredId, lit, compact });  // call whenever any of these change
+ * planet.setData({ items, query, status, category, selectedId, hoveredId, lit, compact, exploring });  // call whenever any of these change
  * planet.focus(id);      // spin to a title. focus(null) turns to the chosen category, or goes back to idle spinning
  * planet.showOff();     // turn to an angle with several continents, then go on spinning
+ * planet.restingPlace(id); // where a title is on the canvas once the planet has turned to it while exploring, as [x, y]
  * planet.land(id);       // play the "new title drops onto the planet" animation
  * planet.setVisible(b);  // pause drawing while the list view is showing
  * planet.destroy();
@@ -20,12 +21,15 @@
  *
  * onCategory(category) fires when a continent's name is clicked.
  * lit: a Set of the ids that match the search and filters, or null for all
+ * exploring: true looks closer at the selected title and quiets everything else. A click then only reports null.
  * compact: true shrinks the planet on a phone, to leave room for search results
  *
  * onHover(id | null) fires when the pointer moves onto or off a title.
  * onCrowd(ids) fires instead of onSelect when a finger covers several titles.
  * onSelect(id | null) fires when a title dot (or empty space) is clicked.
  */
+
+import { hash, makeRandom } from '../random.js';
 
 export const CATEGORY_COLORS = {
   romance: '#FF7FAE',
@@ -105,17 +109,6 @@ function starPath(ctx, x, y, r) {
 }
 
 // Seeded random, so the planet looks identical on every load.
-function makeRandom(seed) {
-  let s = seed;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
-
-function hash(text) {
-  let h = 2166136261;
-  for (const ch of String(text)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return h >>> 0;
-}
-
 function buildWorld(count) {
   const rnd = makeRandom(7);
   const golden = Math.PI * (3 - Math.sqrt(5));
@@ -227,7 +220,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   const ctx = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let data = { items: [], query: '', status: '', category: '', selectedId: null, hoveredId: null, lit: null, compact: false };
+  let data = { items: [], query: '', status: '', category: '', selectedId: null, hoveredId: null, lit: null, compact: false, exploring: false };
   let places = new Map(); // id -> { zone, slot }, plus p on the ring
   let sizes = null; // of each continent right now. They glide to `goalSizes`.
   let goalSizes = null;
@@ -236,7 +229,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
   const moves = new Map(); // id -> { from, start } of titles gliding to a new place, such as off the ring
   const ripples = new Map(); // id -> start time, for titles that were just finished
   let shootingAt = 0; // when the next shooting star comes
-  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0, names: 1, lines: 0, compact: 0 };
+  const cam = { yaw: -0.8, pitch: 0.3, dim: 0, focus: 0, names: 1, lines: 0, compact: 0, explore: 0 };
   let constellation = []; // pairs of favorites to join, as [item, item]
   const shade = [...LANDS, 'ocean'].map(() => 1); // how lit each continent is, and the ocean last
   let goal = null;
@@ -312,6 +305,38 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     return [stretch(move.from.map((v) => v / start), unit, e), start + (far - start) * e + 0.12 * Math.sin(Math.PI * e)];
   }
 
+  // Where the planet is on the canvas, and how points on it are projected. `at` has the same fields as `cam`.
+  function view(at) {
+    const phone = W < 760;
+    const R = (phone ? Math.min(W * 0.31, 150) * (1 - 0.5 * at.compact) : Math.min(H * 0.37, W * 0.232)) * (1 + 0.12 * at.focus + 0.12 * at.explore);
+    const cx = phone ? W / 2 : (364 + W) / 2; // the middle of the space beside the panel
+    const cy = phone ? 225 - 90 * at.compact + 15 * at.explore : H / 2;
+    const cosY = Math.cos(at.yaw), sinY = Math.sin(at.yaw);
+    const cosP = Math.cos(at.pitch), sinP = Math.sin(at.pitch);
+    const roll = -0.3 * (1 - 0.4 * at.focus);
+    const cosR = Math.cos(roll), sinR = Math.sin(roll);
+    const project = (p, h) => {
+      const x = p[0] * cosY + p[2] * sinY;
+      const z0 = -p[0] * sinY + p[2] * cosY;
+      const y = p[1] * cosP - z0 * sinP;
+      const z = p[1] * sinP + z0 * cosP;
+      const k = h * R * (1 + 0.1 * z);
+      return [cx + (x * cosR + y * sinR) * k, cy - (y * cosR - x * sinR) * k, z];
+    };
+    return { phone, R, cx, cy, project };
+  }
+
+  // The angle that brings a title or continent to the front.
+  function facing(p, onRing) {
+    let yaw = Math.atan2(-p[0], p[2]);
+    yaw += Math.round((cam.yaw - yaw) / TAU) * TAU; // shortest way round
+    return {
+      onRing,
+      yaw: yaw + (onRing ? 0.35 : 0),
+      pitch: onRing ? 0.34 : clamp(Math.atan2(p[1], Math.hypot(p[0], p[2])), -1.1, 1.1),
+    };
+  }
+
   function draw(now) {
     const cw = canvas.clientWidth;
     const ch = canvas.clientHeight;
@@ -346,30 +371,17 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     const pickedLand = LANDS.findIndex((l) => l.key === data.category);
     shade.forEach((v, i) => { shade[i] += ((pickedLand < 0 || i === pickedLand ? 1 : 0.18) - v) * ease; });
     cam.names += ((data.query.trim() || data.selectedId != null ? 0 : 1) - cam.names) * ease;
-    if (!still && !goal?.onRing) ringTurn += dt * 0.05; // holds still while looking at a title on it
+    if (!still && !goal?.onRing && !data.exploring) ringTurn += dt * 0.05; // holds still while looking at a title on it
     cam.dim += ((picky || data.selectedId != null ? 1 : 0) - cam.dim) * ease;
     cam.focus += ((goal && !goal.passing ? 1 : 0) - cam.focus) * ease;
-    cam.lines += ((data.status === 'favorites' && !data.query.trim() ? 1 : 0) - cam.lines) * ease;
+    cam.lines += ((data.status === 'favorites' && !data.query.trim() && !data.exploring ? 1 : 0) - cam.lines) * ease;
     cam.compact += ((data.compact ? 1 : 0) - cam.compact) * ease;
 
-    const phone = W < 760;
-    const R = (phone ? Math.min(W * 0.31, 150) * (1 - 0.5 * cam.compact) : Math.min(H * 0.37, W * 0.232)) * (1 + 0.12 * cam.focus);
-    const cx = phone ? W / 2 : (364 + W) / 2; // the middle of the space beside the panel
-    const cy = phone ? 225 - 90 * cam.compact : H / 2;
-    const unit = Math.max(0.75, R / 330);
+    cam.explore += ((data.exploring ? 1 : 0) - cam.explore) * ease;
+    const others = 1 - cam.explore; // how visible everything is that isn't being explored
 
-    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
-    const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
-    const roll = -0.3 * (1 - 0.4 * cam.focus);
-    const cosR = Math.cos(roll), sinR = Math.sin(roll);
-    const project = (p, h) => {
-      const x = p[0] * cosY + p[2] * sinY;
-      const z0 = -p[0] * sinY + p[2] * cosY;
-      const y = p[1] * cosP - z0 * sinP;
-      const z = p[1] * sinP + z0 * cosP;
-      const k = h * R * (1 + 0.1 * z);
-      return [cx + (x * cosR + y * sinR) * k, cy - (y * cosR - x * sinR) * k, z];
-    };
+    const { phone, R, cx, cy, project } = view(cam);
+    const unit = Math.max(0.75, R / 330);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
@@ -476,7 +488,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
         const p = from.map((a, i) => a + (to[i] - a) * v);
         const m = Math.hypot(...p) || 1;
         const s = project(p.map((a) => a / m), 1.03 + 0.2 * Math.sin(Math.PI * v));
-        ctx.globalAlpha = (s[2] > 0 ? 0.9 : 0.15) * (1 - j / 7) * (1 - 0.55 * cam.dim) * shade[f.land];
+        ctx.globalAlpha = (s[2] > 0 ? 0.9 : 0.15) * (1 - j / 7) * (1 - 0.55 * cam.dim) * shade[f.land] * others;
         const size = unit * (2.6 - j * 0.25);
         ctx.fillRect(s[0] - size / 2, s[1] - size / 2, size, size);
       }
@@ -508,8 +520,14 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       }
     }
 
-    // Titles.
     ctx.globalCompositeOperation = 'source-over';
+    if (cam.explore > 0.01) { // a darker planet, so the constellation in front of it stands out
+      ctx.globalAlpha = 0.42 * cam.explore;
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Titles.
     hits = [];
     const tags = [];
     const stars = []; // names to show in the constellation
@@ -532,7 +550,8 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       if (front) hits.push([item.id, s[0], s[1]]);
       if (data.status === 'favorites' && lit && !hot && (onRing || s[2] > 0.3)) stars.push([item.title, s[0], s[1], s[2]]);
       const r = unit * (hot ? 6 : picky && lit ? 5 : 3.7) * (item.favorite ? 2 : 1);
-      const a = (front ? 1 : 0.16) * (lit || hot ? 1 : 0.3);
+      const a = (front ? 1 : 0.16) * (lit || hot ? 1 : 0.3) * others;
+      if (a < 0.01) continue;
       if (item.favorite) {
         ctx.fillStyle = hue;
         ctx.globalAlpha = a * 0.22;
@@ -649,7 +668,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       const w = ctx.measureText(title).width;
       const gap = Math.max(20, r + 14); // keeps the label off a favorite's bigger star
       const tx = x + gap + 4 + w > W - 16 ? Math.max(12, x - gap - w) : x + gap;
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = others;
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -696,13 +715,14 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     if (drag) {
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
-      if (Math.hypot(dx, dy) > 5) { drag.moved = true; goal = null; }
-      if (drag.moved) {
+      if (Math.hypot(dx, dy) > 5) { drag.moved = true; if (!data.exploring) goal = null; }
+      if (drag.moved && !data.exploring) {
         cam.yaw = drag.yaw + dx * 0.006;
         cam.pitch = clamp(drag.pitch + dy * 0.005, -1.2, 1.2);
       }
       return;
     }
+    if (data.exploring) { hoverId = hoverName = null; canvas.style.cursor = 'default'; return; }
     hoverName = e.target === canvas ? nameAt(e) : null;
     const id = e.target === canvas && !hoverName && e.pointerType !== 'touch' ? dotAt(e) : null;
     if (id !== hoverId) onHover(id);
@@ -714,7 +734,8 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
     drag = null;
   }
   function onUp(e) {
-    if (drag && !drag.moved) {
+    if (drag && !drag.moved && data.exploring) onSelect(null);
+    else if (drag && !drag.moved) {
       const name = nameAt(e);
       const crowd = name || e.pointerType !== 'touch' ? [] : crowdAt(e);
       if (name) onCategory(name);
@@ -761,15 +782,14 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       const land = LANDS.find((l) => l.key === data.category);
       const place = id != null ? places.get(id) : null;
       if (id != null ? !place : !land) { goal = null; return; }
-      const p = place ? spotOf(place) : land.center;
-      const onRing = place?.zone === 'ring';
-      let yaw = Math.atan2(-p[0], p[2]);
-      yaw += Math.round((cam.yaw - yaw) / TAU) * TAU; // shortest way round
-      goal = {
-        onRing,
-        yaw: yaw + (onRing ? 0.35 : 0),
-        pitch: onRing ? 0.34 : clamp(Math.atan2(p[1], Math.hypot(p[0], p[2])), -1.1, 1.1),
-      };
+      goal = facing(place ? spotOf(place) : land.center, place?.zone === 'ring');
+    },
+    restingPlace(id) {
+      const place = places.get(id);
+      [W, H] = [canvas.clientWidth, canvas.clientHeight];
+      const p = spotOf(place);
+      const far = length(p);
+      return view({ ...facing(p, place.zone === 'ring'), focus: 1, compact: 0, explore: 1 }).project(p.map((v) => v / far), far).slice(0, 2);
     },
     showOff() {
       const yaw = 0.15; // between romance and shonen

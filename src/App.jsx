@@ -1,11 +1,14 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { readCommand } from './command.js';
 import exampleItems from './data/example.json';
+import { addInstallment, currentInstallment } from './installments.js';
 import ListScreen from './list/ListScreen.jsx';
 import { cleanTitle, listForPlanet } from './list-logic.js';
 import PlanetCanvas from './planet/PlanetCanvas.jsx';
 import PlanetScreen from './planet/PlanetScreen.jsx';
+import SeriesChart from './planet/SeriesChart.jsx';
+import SeriesPanel from './planet/SeriesPanel.jsx';
 import { IS_SHARED_PAGE, usePublishing, useSharedList } from './shared-list.js';
 import SecretNote from './ui/SecretNote.jsx';
 import Toast from './ui/Toast.jsx';
@@ -38,6 +41,13 @@ export default function App() {
   const [landing, setLanding] = useState(null); // { id } of a title to drop onto the planet
   const selected = items.find((item) => item.id === selectedId); // undefined once it is removed
 
+  // The series being explored, as { id, starId, replays, leaving }. What the planet showed stays selected behind it.
+  const [series, setSeries] = useState(null);
+  const explored = series && onPlanet && items.find((item) => item.id === series.id && item.installments);
+  const exploring = Boolean(explored) && !series.leaving;
+  const starId = explored && (explored.installments.find((entry) => entry.id === series.starId) ?? explored.installments.at(-1)).id;
+  const allSeries = items.filter((item) => item.installments).sort((a, b) => a.title.localeCompare(b.title));
+
   const [hoveredId, setHoveredId] = useState(null); // the title under the pointer, in the list or on the planet
   const [crowd, setCrowd] = useState([]); // ids of titles too close together for a finger to tell apart
 
@@ -52,6 +62,28 @@ export default function App() {
 
   const mainRef = useRef(null);
   const searchRef = useRef(null);
+  const planetRef = useRef(null);
+
+  // Exploring starts at the top, and leaving goes back to where I was.
+  const wasExploring = useRef(false);
+  const pageScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (wasExploring.current === exploring) return;
+    wasExploring.current = exploring;
+    if (exploring) window.scrollTo(0, 0);
+    else if (onPlanet) {
+      window.scrollTo(0, pageScroll.current);
+      (document.getElementById('explore-series') ?? mainRef.current).focus({ preventScroll: true });
+    }
+  }, [exploring, onPlanet]);
+
+  // The stars fold back into their dot first. A series that is gone has nothing to fold.
+  useEffect(() => {
+    if (!series || exploring) return;
+    const still = !explored || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setSeries(null), still ? 0 : 300);
+    return () => clearTimeout(timer);
+  }, [series, exploring]);
 
   // After switching views, start at the top. Not on first load. The library then moves focus itself.
   const skipInputFocus = useRef(false);
@@ -123,6 +155,25 @@ export default function App() {
     else list.showMessage('Nothing planned to pick from here');
   }
 
+  function explore(item, star = currentInstallment(item.installments)) {
+    if (!exploring) pageScroll.current = window.scrollY;
+    setHoveredId(null);
+    setSeries({ id: item.id, starId: star.id, replays: 0 });
+  }
+
+  // A first season with the title's own progress, which can be changed or undone right there.
+  function startSeries(item) {
+    const installments = addInstallment(item.id, undefined, { type: 'season', progress: item.progress });
+    updateHere(item, { installments });
+    explore(item, installments[0]);
+  }
+
+  function stepSeries(by) {
+    explore(allSeries[(allSeries.indexOf(explored) + by + allSeries.length) % allSeries.length]);
+  }
+
+  const leaveSeries = () => setSeries((old) => old && { ...old, leaving: true });
+
   function openList(id = null) {
     fade(() => {
       setEditId(id);
@@ -180,11 +231,13 @@ export default function App() {
       {/* Stays on the page behind the list view, so the planet comes back at the same angle. */}
       <PlanetCanvas
         data={{
-          items, status, category, hoveredId, lit, query: cleanTitle(query), selectedId: selected?.id ?? null,
-          compact: onPlanet && query.trim() !== '',
+          items, status, hoveredId, lit, query: cleanTitle(query), exploring,
+          category: exploring ? '' : category,
+          selectedId: (explored || selected)?.id ?? null,
+          compact: onPlanet && !exploring && query.trim() !== '',
         }}
         on={{
-          select,
+          select: exploring ? leaveSeries : select,
           category: pickCategory,
           hover: setHoveredId,
           crowd: setCrowd,
@@ -192,14 +245,17 @@ export default function App() {
         landing={landing}
         example={example}
         visible={onPlanet}
+        planetRef={planetRef}
       />
 
       <header className="header">
         <div className="brand">
           {onPlanet ? <h1 className="wordmark">mega list</h1> : <p className="wordmark">mega list</p>}
-          {onPlanet && !IS_SHARED_PAGE && <SecretNote />}
+          {onPlanet && !exploring && !IS_SHARED_PAGE && <SecretNote />}
         </div>
-        {IS_SHARED_PAGE ? (
+        {exploring ? (
+          <button type="button" className="switch-button" onClick={leaveSeries}>Back to planet</button>
+        ) : IS_SHARED_PAGE ? (
           <a className="switch-button" href="/">Make my own</a>
         ) : (
           <button type="button" className="switch-button" onClick={() => (example ? startOwn() : onPlanet ? openList() : fade(() => setView('planet')))}>
@@ -211,6 +267,7 @@ export default function App() {
       <main className="main" ref={mainRef} tabIndex={-1}>
         {onPlanet ? (
           <PlanetScreen
+            hidden={exploring}
             items={items}
             history={list.history}
             matches={matches}
@@ -236,6 +293,8 @@ export default function App() {
             onCommand={runCommand}
             onChoose={applyCommand}
             onEdit={() => openList(selected.id)}
+            onExplore={(item) => explore(item)}
+            onStartSeries={startSeries}
             example={example}
             shared={IS_SHARED_PAGE && shared}
             onExample={() => {
@@ -259,7 +318,30 @@ export default function App() {
             onMessage={list.showMessage}
           />
         )}
+        {exploring && (
+          <SeriesPanel
+            item={explored}
+            starId={starId}
+            onStar={(id) => setSeries((old) => ({ ...old, starId: id }))}
+            onStep={allSeries.length > 1 ? stepSeries : null}
+            onReplay={() => setSeries((old) => ({ ...old, replays: old.replays + 1 }))}
+            onUpdate={example || IS_SHARED_PAGE ? null : updateHere}
+            onEdit={() => openList(explored.id)}
+            onExit={leaveSeries}
+          />
+        )}
       </main>
+
+      {explored && (
+        <SeriesChart
+          item={explored}
+          starId={starId}
+          onStar={(id) => setSeries((old) => ({ ...old, starId: id }))}
+          replays={series.replays}
+          leaving={!exploring}
+          planetRef={planetRef}
+        />
+      )}
 
       {crowd.length > 0 && (
         <div

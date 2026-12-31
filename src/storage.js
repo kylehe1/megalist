@@ -1,6 +1,7 @@
 // The only file that touches localStorage. To sync somewhere else later, swap this file.
 import { CATEGORIES, PROGRESS, SERIES } from './constants.js';
 import { isValidEvent } from './history.js';
+import { isValidInstallments } from './installments.js';
 import { cleanTitle } from './list-logic.js';
 
 const LIST_KEY = 'mega-list:v1';
@@ -20,6 +21,7 @@ const isValidItem = (item) =>
   PROGRESS.includes(item.progress) &&
   ['', ...SERIES].includes(item.series) &&
   [undefined, true, false].includes(item.favorite) &&
+  isValidInstallments(item.installments) &&
   Number.isFinite(item.createdAt);
 
 // Backups include the history. The saved list and the shared page leave it out.

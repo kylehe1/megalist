@@ -620,6 +620,322 @@ h2.panel-label {
   text-underline-offset: 3px;
 }
 
+.details-series {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.explore-button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* ---------- A series, up close ---------- */
+
+.panel[hidden] {
+  display: none;
+}
+
+.series-panel {
+  pointer-events: auto; /* a click between two rows is not a click on the sky */
+  animation: series-panel-in 0.35s;
+}
+
+@keyframes series-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.series-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.series-heading h2 {
+  min-width: 0;
+  outline: 0; /* only focused by the page itself */
+  overflow-wrap: anywhere;
+}
+
+.series-steps {
+  display: flex;
+  flex: none;
+  margin: -5px -8px -5px 0;
+}
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.series-steps .tool .icon {
+  transform: rotate(90deg);
+}
+
+.series-steps .tool + .tool .icon {
+  transform: rotate(-90deg);
+}
+
+.series-intro .title-dot {
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.series-intro svg {
+  margin-left: 2px;
+  vertical-align: -1px;
+}
+
+.series-panel .title-row {
+  padding-right: 10px;
+}
+
+.series-panel .title-row small {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.series-panel .title-row .series-progress {
+  flex: none;
+  margin-left: auto;
+}
+
+.series-panel .marker {
+  flex: none;
+}
+
+.series-edit {
+  padding: 4px 10px 4px 36px; /* lined up with the name */
+}
+
+.series-add {
+  order: 1; /* below the line that ends the list */
+  flex: none;
+  display: flex;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.series-add button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.series-add button:hover {
+  color: var(--text);
+}
+
+.series-add .icon {
+  width: 16px;
+}
+
+/* A square around the middle of the planet, in the space beside the panel. */
+.series-chart {
+  --size: min(80vh, 50vw);
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  left: calc(50% + 182px - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none; /* the planet behind it takes clicks beside the stars */
+}
+
+.series-chart svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px var(--tint)); /* on a line of its own, this would hide it when it is level */
+}
+
+.series-line {
+  stroke: #fffc;
+  stroke-width: 1.5;
+  animation: series-line-in 0.28s var(--delay) backwards ease-out;
+}
+
+.series-line.future {
+  stroke: #dddfffaa;
+  stroke-dasharray: 5 6;
+}
+
+.series-line.loose {
+  opacity: 0.75;
+}
+
+@keyframes series-line-in {
+  from { opacity: 0; transform: scale(0); }
+}
+
+.series-star {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  animation: series-star-in 0.3s var(--delay) backwards ease-out;
+}
+
+@keyframes series-star-in {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+/* The path starts where the title's own dot is. */
+.series-star.first {
+  animation: series-from-dot 0.5s var(--delay) backwards cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+@keyframes series-from-dot {
+  from { transform: translate(var(--dot-x), var(--dot-y)) scale(0.6); }
+}
+
+.series-star[aria-pressed='true'] {
+  z-index: 1;
+}
+
+/* The fine halo of a selected star. */
+.series-star::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--tint);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.series-star:hover::before {
+  opacity: 0.6;
+}
+
+.series-star[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+.series-star i {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff, 0 0 14px var(--tint), 0 0 32px var(--tint);
+  transition: box-shadow 0.3s;
+}
+
+.series-star i::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background: #fff;
+  clip-path: polygon(50% 0, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0 50%, 46% 46%);
+}
+
+.series-star[data-progress='in progress'] i::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  animation: series-pulse 2.2s infinite ease-out;
+}
+
+@keyframes series-pulse {
+  from { opacity: 0.9; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+.series-star:is([data-progress='planned'], [data-progress='unreleased']) i {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--tint);
+  background: var(--bg);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tint) 45%, transparent);
+}
+
+.series-star[data-progress='unreleased'] i {
+  border: 2px dotted #fff;
+}
+
+.series-star:is([data-progress='planned'], [data-progress='unreleased']) i::before {
+  content: none;
+}
+
+.series-name {
+  position: absolute;
+  max-width: 180px;
+  padding: 2px 8px 3px;
+  overflow: hidden;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 1px 8px var(--bg);
+  white-space: nowrap;
+}
+
+/* The distances match SIDES in constellation.js. */
+.below .series-name { top: 45px; }
+.above .series-name { bottom: 45px; }
+.right .series-name { left: 49px; }
+.left .series-name { right: 49px; }
+
+[aria-pressed='true'] .series-name {
+  background: var(--tint);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+/* Everything folds back into the dot. */
+.leaving .series-star {
+  animation: series-to-dot 0.3s forwards ease-in;
+}
+
+.leaving .series-line,
+.leaving .series-name {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+@keyframes series-to-dot {
+  to { opacity: 0; transform: translate(var(--dot-x), var(--dot-y)) scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .series-panel,
+  .series-line,
+  .series-star,
+  .series-star.first,
+  .series-star i::after {
+    animation: none !important;
+  }
+}
+
 /* ---------- Help and the finger chooser ---------- */
 
 .help {
@@ -932,15 +1248,36 @@ h2.panel-label {
   }
 
   .details-actions button,
-  .command-help button {
+  .command-help button,
+  .explore-button {
     min-height: 44px;
   }
 
-  .page:has(.details) {
+  .series-panel {
+    margin-top: 344px; /* not padding, so the sky above can still be clicked */
+    padding-top: 0;
+  }
+
+  .series-steps .tool {
+    height: 44px;
+  }
+
+  .series-chart {
+    --size: min(84vw, 320px);
+    top: calc(240px - var(--size) / 2);
+    left: calc(50% - var(--size) / 2);
+  }
+
+  .series-name {
+    max-width: 112px;
+    font-size: 13px;
+  }
+
+  .page:has(.panel:not([hidden]) .details) {
     padding-bottom: 260px;
   }
 
-  .page:has(.details) .toast {
+  .page:has(.panel:not([hidden]) .details) .toast {
     top: 14px;
     bottom: auto;
     z-index: 5;

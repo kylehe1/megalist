@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { progressLabel } from '../constants.js';
 import { cleanTitle, draftChanges, editDraft, findByTitle, groupItems, searchTitles } from '../list-logic.js';
+import { tidyLabels } from '../installments.js';
 import { loadBackupCount, loadPrefs, saveBackupCount, savePrefs } from '../storage.js';
 import BackupButtons, { downloadBackup } from './BackupButtons.jsx';
 import Editor from './Editor.jsx';
@@ -124,7 +125,7 @@ export default function ListScreen({ items, history, editId, drafts, onDrafts, j
 
   function save() {
     if (Object.keys(changes).length) {
-      onUpdate(selected, changes);
+      onUpdate(selected, changes.installments ? { ...changes, installments: tidyLabels(changes.installments) } : changes);
       setDraft(selected.id, undefined);
     } else if (!isPhone) onMessage('Nothing has changed yet');
     if (isPhone) close();

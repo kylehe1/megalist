@@ -16,6 +16,17 @@ Instead of a plain list, it opens on a slowly turning planet made of dots. Every
 - **Press finished, then "Only with more to come"**, to see the shows you've finished that are still going.
 - **Type a change in your own words**, such as "I'm watching blue box right now", "blue box is finished" or "move blue box to story". It makes the change for you, and you can undo it. If it isn't sure which anime you mean, it asks first. This works for one anime at a time, once it's on your list.
 
+## Series and their constellations
+
+If an anime has several seasons or a movie, you can keep track of each one.
+
+- **Click an anime and press Add seasons** to begin with its first season. You can also add seasons and movies in your library.
+- **Press Explore series** to look closer. Each season becomes a star, joined in the order you watch them, and movies branch off the season they follow. Every anime gets its own shape, which stays the same as you add to it.
+- **The stars show where you are.** Finished ones shine, the one you're watching pulses, planned ones are hollow, and ones that aren't out yet have a dotted edge. Click a star to change it.
+- **Press Back to planet** to return to where you were.
+
+Your planet still shows one dot for each anime, however many seasons it has.
+
 ## The list
 
 Press **Add or edit** to open your library, with every title on one page. There you can:

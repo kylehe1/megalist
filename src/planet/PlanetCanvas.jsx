@@ -4,10 +4,10 @@ import { createPlanet } from './planet-engine.js';
 // Connects React to the planet engine. The engine draws and animates by itself,
 // so nothing here changes from frame to frame.
 // `data` is what planet.setData takes, and `on` holds the engine's callbacks.
+// `planetRef` lets the constellation ask the planet where a title is.
 // `landing` is a new { id } object each time a title should drop onto the planet.
-export default function PlanetCanvas({ data, on, landing, example, visible }) {
+export default function PlanetCanvas({ data, on, landing, example, visible, planetRef }) {
   const canvasRef = useRef(null);
-  const planetRef = useRef(null);
 
   // The engine keeps the first functions it is given, so they read the latest ones from here.
   const latest = useRef(on);
@@ -37,12 +37,12 @@ export default function PlanetCanvas({ data, on, landing, example, visible }) {
 
   // A title's dot moves when its category changes or it goes on or off the ring,
   // so follow the selected title there too.
-  const { items, selectedId, category } = data;
+  const { items, selectedId, category, exploring } = data;
   const selected = items.find((item) => item.id === selectedId);
   const place = selected && (selected.progress === 'unreleased' ? 'ring' : selected.category);
   useEffect(() => {
     planetRef.current.focus(selectedId);
-  }, [selectedId, place, category]);
+  }, [selectedId, place, category, exploring]);
 
   useEffect(() => {
     if (example) planetRef.current.showOff();

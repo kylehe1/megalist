@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { CATEGORIES, PROGRESS, progressLabel } from '../constants.js';
 import { progressSince } from '../history.js';
 import { describeItem, findExactly, hasStatus } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
 import Marker from '../ui/Marker.jsx';
+import { showRow } from '../ui/show-row.js';
 import Star from '../ui/Star.jsx';
 import About from './About.jsx';
 import CommandBox from './CommandBox.jsx';
@@ -15,9 +16,10 @@ const LANDING_CHOICES = ['romance', 'shonen', 'movies', 'story'];
 
 // The panel beside the planet: search, quick updates, filters and the matching titles.
 // `matches` is already filtered and in order. `picked` is false while the selected title is only the best match of a search.
+// `hidden` while a series is explored: everything stays as it is, ready to come back to.
 // `shared` is set when this is Kyle's list, which visitors can only look at.
 export default function PlanetScreen({
-  items, history, matches, query, status, category, selected, picked, hoveredId, onHover, counts, onPick, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onUpdate, onEdit, onCommand, onChoose, example, shared, onExample, searchRef,
+  hidden, items, history, matches, query, status, category, selected, picked, hoveredId, onHover, counts, onPick, onSearch, onFilter, onCategory, onAllCategories, onSelect, onLand, onUpdate, onEdit, onExplore, onStartSeries, onCommand, onChoose, example, shared, onExample, searchRef,
 }) {
   const listRef = useRef(null);
   const readOnly = example || Boolean(shared);
@@ -52,12 +54,18 @@ export default function PlanetScreen({
     const row = list?.querySelector('.title-item.on');
     if (!row) return;
     const heading = grouped ? 34 : 0; // the group's name covers the top
-    const listBox = list.getBoundingClientRect();
-    const rowBox = row.getBoundingClientRect();
-    if (rowBox.top < listBox.top + heading || rowBox.bottom > listBox.bottom) {
-      list.scrollTop += rowBox.top - listBox.top - heading;
-    }
+    showRow(list, row, heading);
   }, [selected?.id, selected?.progress, picked, query, status, grouped]);
+
+  // Hiding the list can lose its scroll position.
+  const scrolled = useRef(0);
+  useLayoutEffect(() => {
+    if (!hidden && listRef.current) listRef.current.scrollTop = scrolled.current;
+  }, [hidden]);
+  const leaveFor = (explore) => () => {
+    scrolled.current = listRef.current.scrollTop;
+    explore(selected);
+  };
 
   // Closes the selected title. Its row is a good place for keyboard focus, if it is still there.
   function close() {
@@ -68,13 +76,13 @@ export default function PlanetScreen({
 
   // Escape closes the selected title from anywhere, unless something else on the page used it first.
   useEffect(() => {
-    if (!selected) return;
+    if (!selected || hidden) return;
     function onKeyDown(event) {
       if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector(':popover-open, dialog[open], .crowd')) close();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selected?.id]);
+  }, [selected?.id, hidden]);
 
   function clearSearch() {
     onSearch('');
@@ -82,7 +90,7 @@ export default function PlanetScreen({
   }
 
   return (
-    <div className={searching ? 'panel searching' : 'panel'}>
+    <div className={searching ? 'panel searching' : 'panel'} hidden={hidden}>
       {shared && (
         <>
           <h2 className="panel-label">kyle's planet</h2>
@@ -213,7 +221,7 @@ export default function PlanetScreen({
                     <Star size={18} filled={item.favorite} />
                   </button>
                 )}
-                {open && <TitleDetails item={item} since={readOnly ? null : progressSince(history, item)} onUpdate={readOnly ? null : onUpdate} onEdit={onEdit} onClose={close} />}
+                {open && <TitleDetails item={item} since={readOnly ? null : progressSince(history, item)} onUpdate={readOnly ? null : onUpdate} onEdit={onEdit} onExplore={leaveFor(onExplore)} onStartSeries={leaveFor(onStartSeries)} onClose={close} />}
               </div>,
             ];
           })}
