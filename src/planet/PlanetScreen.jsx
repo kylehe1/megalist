@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { CATEGORIES, PROGRESS, progressLabel } from '../constants.js';
+import { CATEGORIES, categoryLabel, PROGRESS, progressLabel } from '../constants.js';
 import { progressSince } from '../history.js';
 import { describeItem, findExactly, hasStatus } from '../list-logic.js';
 import Chip from '../ui/Chip.jsx';
@@ -37,8 +37,8 @@ export default function PlanetScreen({
 
   const inCategory = category ? items.filter((item) => item.category === category) : items; // what the filters count
 
-  const filterName = [STATUS_NAME[status] ?? progressLabel(status), category].filter(Boolean).join(' ');
-  let heading = ['All', category, inCategory.length].filter(Boolean).join(' ');
+  const filterName = [STATUS_NAME[status] ?? progressLabel(status), categoryLabel(category)].filter(Boolean).join(' ');
+  let heading = ['All', categoryLabel(category), inCategory.length].filter(Boolean).join(' ');
   if (outsideFilter) heading = 'Selected';
   else if (searching) heading = guessed ? 'Close matches' : matches.length === 1 ? '1 match' : `${matches.length} matches`;
   else if (status) heading = `All ${filterName}`;
@@ -141,7 +141,7 @@ export default function PlanetScreen({
           {/* The planet's continent names need a pointer. These do the same, and appear when reached by keyboard. */}
           <div className="chips category-keys" role="group" aria-label="Show by category">
             {CATEGORIES.map((name) => (
-              <Chip key={name} category={name} on={category === name} onClick={() => onCategory(name)}>{name}</Chip>
+              <Chip key={name} category={name} on={category === name} onClick={() => onCategory(name)}>{categoryLabel(name)}</Chip>
             ))}
           </div>
           {outsideFilter && (searching || filterName) ? (
@@ -240,7 +240,7 @@ export default function PlanetScreen({
                 style={{ background: `var(--${category})` }}
                 onClick={() => onLand(category)}
               >
-                {category}
+                {categoryLabel(category)}
               </button>
             ))}
           </div>

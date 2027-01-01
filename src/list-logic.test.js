@@ -96,7 +96,7 @@ describe('groupItems', () => {
 it('describes a title in one line', () => {
   expect(describeItem(findByTitle(items, "frieren: beyond journey's end"))).toBe('story · finished · series ongoing');
   expect(describeItem(findByTitle(items, 'engage kiss'))).toBe('romance · finished · more is unlikely');
-  expect(describeItem(findByTitle(items, 'kagurabachi'))).toBe('shonen · unreleased');
+  expect(describeItem(findByTitle(items, 'kagurabachi'))).toBe('action · unreleased');
 });
 
 describe('searching the planet', () => {

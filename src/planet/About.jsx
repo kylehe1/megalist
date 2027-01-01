@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../constants.js';
+import { CATEGORIES, categoryLabel } from '../constants.js';
 
 // A closer look at the shared list, on request.
 export default function About({ items }) {
@@ -10,10 +10,10 @@ export default function About({ items }) {
       <button type="button" className="text-button" popoverTarget="about">About this planet</button>
       <div id="about" className="help" popover="auto">
         <h2>About kyle's planet</h2>
-        <p>Mostly {categories[0]}.</p>
+        <p>Mostly {categoryLabel(categories[0])}.</p>
         <ul>
           {categories.map((name) => (
-            <li key={name}><span className="title-dot" style={{ background: `var(--${name})` }} /> <span><b>{name}</b> {count(name)}</span></li>
+            <li key={name}><span className="title-dot" style={{ background: `var(--${name})` }} /> <span><b>{categoryLabel(name)}</b> {count(name)}</span></li>
           ))}
         </ul>
         <p><b>Watching</b> {titles((item) => item.progress === 'in progress')}</p>

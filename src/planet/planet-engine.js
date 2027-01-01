@@ -29,6 +29,7 @@
  * onSelect(id | null) fires when a title dot (or empty space) is clicked.
  */
 
+import { categoryLabel } from '../constants.js';
 import { hash, makeRandom } from '../random.js';
 
 export const CATEGORY_COLORS = {
@@ -616,7 +617,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       if (a < 0.02) return;
       const count = data.items.filter((item) => item.category === l.key).length;
       ctx.font = `500 ${phone ? 11 : 13}px Unbounded, 'Arial Black', sans-serif`;
-      const nameWidth = ctx.measureText(l.key).width;
+      const nameWidth = ctx.measureText(categoryLabel(l.key)).width;
       ctx.font = `500 ${phone ? 12 : 13}px Figtree, Arial, sans-serif`;
       const countWidth = count ? ctx.measureText(count).width + 7 : 0;
       const w = nameWidth + countWidth + (phone ? 18 : 28);
@@ -637,7 +638,7 @@ export function createPlanet(canvas, { onSelect = () => {}, onCategory = () => {
       if (count) ctx.fillText(count, x + w / 2 - (phone ? 9 : 14), y + 1);
       ctx.textAlign = 'left';
       ctx.font = `500 ${phone ? 11 : 13}px Unbounded, 'Arial Black', sans-serif`;
-      ctx.fillText(l.key, x - w / 2 + (phone ? 9 : 14), y + 1);
+      ctx.fillText(categoryLabel(l.key), x - w / 2 + (phone ? 9 : 14), y + 1);
     });
 
     // Names in the constellation, nearest first, skipping any that would cover another.

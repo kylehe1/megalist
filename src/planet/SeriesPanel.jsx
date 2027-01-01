@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { GROUP } from '../constellation.js';
-import { PROGRESS, progressLabel } from '../constants.js';
+import { categoryLabel, PROGRESS, progressLabel } from '../constants.js';
 import { addInstallment, changeInstallment, installmentSummary, removeInstallment } from '../installments.js';
 import Icon from '../list/Icon.jsx';
 import Chip from '../ui/Chip.jsx';
@@ -64,7 +64,7 @@ export default function SeriesPanel({ item, starId, onStar, onStep, onReplay, on
         )}
       </div>
       <p className="intro series-intro">
-        <span className="title-dot" style={{ background: 'var(--tint)' }} /> {item.category} · {installmentSummary(installments)}
+        <span className="title-dot" style={{ background: 'var(--tint)' }} /> {categoryLabel(item.category)} · {installmentSummary(installments)}
         {item.favorite && <> · <Star size={14} filled /> favorite</>}
       </p>
 

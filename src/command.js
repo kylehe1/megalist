@@ -1,4 +1,4 @@
-import { PROGRESS, progressLabel } from './constants.js';
+import { categoryLabel, PROGRESS, progressLabel } from './constants.js';
 import { almostSame, seriesText, simplify } from './list-logic.js';
 
 // Understands one typed change, such as "change blue box to finished". No React and no AI in here.
@@ -12,7 +12,7 @@ const PHRASES = [
   ['series', 'ongoing', ['still going', 'ongoing', 'on going', 'continuing']],
   ['series', 'ended', ['ended', 'ending', 'end', 'over']],
   ['series', 'unlikely', ['unlikely to continue', 'more is unlikely', 'unlikely']],
-  ['category', 'shonen', ['shonen', 'shounen']],
+  ['category', 'shonen', ['action', 'shonen', 'shounen']],
   ['category', 'romance', ['romance']],
   ['category', 'story', ['story']],
   ['category', 'movies', ['movies', 'movie']],
@@ -90,7 +90,7 @@ const isSame = (item, { field, value }) => (field === 'favorite' ? Boolean(item.
 
 function alreadyText({ title }, { field, value }) {
   if (field === 'progress') return `${title} is already ${progressLabel(value)}`;
-  if (field === 'category') return `${title} is already in ${value}`;
+  if (field === 'category') return `${title} is already in ${categoryLabel(value)}`;
   if (field === 'series') return `${title} is already set to ${seriesText(value)}`;
   return `${title} is ${value ? 'already' : 'not'} a favorite`;
 }

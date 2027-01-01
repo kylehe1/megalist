@@ -16,6 +16,7 @@ describe('readCommand', () => {
     ['change solo leveling series to end', 'solo leveling', { series: 'ended' }],
     ['dandadan is unlikely to continue', 'dandadan', { series: 'unlikely' }],
     ['move kiznaiver to romance', 'kiznaiver', { category: 'romance' }],
+    ['move kiznaiver to action', 'kiznaiver', { category: 'shonen' }],
     ['add your name to favorites', 'your name', { favorite: true }],
     ['chainsaw man is not out yet', 'chainsaw man', { progress: 'unreleased' }],
   ])('%s', (text, title, changes) => expect(read(text)).toEqual([title, changes]));

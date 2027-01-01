@@ -6,7 +6,7 @@ Instead of a plain list, it opens on a slowly turning planet made of dots. Every
 
 ## The planet
 
-- **Each continent is a type of title:** shonen (action and adventure), romance, story or movies. Each has its own color, and grows as you add more to it.
+- **Each continent is a type of title:** action, romance, story or movies. Each has its own color, and grows as you add more to it.
 - **Press a continent's name** to light up only that continent and list only its titles. Press it again to see everything.
 - **The ring around the planet** holds titles that haven't come out yet.
 - **Drag the planet** to spin it, and click a bright dot to see which title it is. That also opens its details, where you can change whether you're watching it, plan to, or have finished it.

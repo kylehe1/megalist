@@ -1,6 +1,6 @@
 // Pure functions for working with the list. No React and no saving in here.
 import { arrange } from './constellation.js';
-import { CATEGORIES, PROGRESS, progressLabel } from './constants.js';
+import { CATEGORIES, categoryLabel, PROGRESS, progressLabel } from './constants.js';
 import { describeInstallments, tidyLabels } from './installments.js';
 
 export function cleanTitle(text) {
@@ -107,7 +107,7 @@ export const seriesText = (series) => (series === 'unlikely' ? 'more is unlikely
 
 // The small second line of a selected row: "story · finished · series ongoing".
 export function describeItem({ category, progress, series }) {
-  return [category, progressLabel(progress), seriesText(series)].filter(Boolean).join(' · ');
+  return [categoryLabel(category), progressLabel(progress), seriesText(series)].filter(Boolean).join(' · ');
 }
 
 // Says what an edit does, for the toast after it and for the choices before it. `item` is from before the edit.
@@ -115,7 +115,7 @@ export function describeChange(item, changes) {
   const { title } = item;
   if (Object.keys(changes).length > 1) return `${title} updated`;
   if (changes.progress) return `${title} · ${progressLabel(item.progress)} → ${progressLabel(changes.progress)}`;
-  if (changes.category) return `${title} · ${item.category} → ${changes.category}`;
+  if (changes.category) return `${title} · ${categoryLabel(item.category)} → ${categoryLabel(changes.category)}`;
   if (changes.series) return `${title} · ${seriesText(changes.series)}`;
   if ('favorite' in changes) return `${title} ${changes.favorite ? 'added to' : 'removed from'} favorites`;
   if ('installments' in changes) return `${title} · ${describeInstallments(item.installments, changes.installments)}`;

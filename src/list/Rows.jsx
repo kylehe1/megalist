@@ -1,4 +1,4 @@
-import { progressLabel } from '../constants.js';
+import { categoryLabel, progressLabel } from '../constants.js';
 import Marker from '../ui/Marker.jsx';
 import Star from '../ui/Star.jsx';
 import Icon from './Icon.jsx';
@@ -16,7 +16,7 @@ export default function Rows({ name, items, groupBy, open, onToggle, selectedId,
     <section className="library-group">
       <h2>
         <button type="button" aria-expanded={open} onClick={onToggle}>
-          <Icon name="down" />{progressLabel(name)} <span>{items.length}</span>
+          <Icon name="down" />{groupBy === 'category' ? categoryLabel(name) : progressLabel(name)} <span>{items.length}</span>
         </button>
       </h2>
       {open && items.map((item) => {
@@ -27,7 +27,7 @@ export default function Rows({ name, items, groupBy, open, onToggle, selectedId,
           <div key={id} style={{ '--tint': `var(--${item.category})` }} className={`library-row${selected ? ' active' : ''}${id === justAddedId ? ' just-added' : ''}`}>
             <button id={`row-${id}`} type="button" className="library-pick" aria-current={selected || undefined} onClick={() => onPick(id)}>
               <span className="title-dot" style={{ background: `var(--${item.category})` }} />
-              <span>{title}<span className="visually-hidden">, {item.category}</span></span>
+              <span>{title}<span className="visually-hidden">, {categoryLabel(item.category)}</span></span>
               {item.favorite && <span className="library-star"><Star size={16} filled /><span className="visually-hidden">favorite</span></span>}
             </button>
             {unsaved(item) && <span className="library-meta">unsaved</span>}
