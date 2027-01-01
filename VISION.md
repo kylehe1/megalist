@@ -2,7 +2,7 @@
 
 ## The idea
 
-Your anime list, turned into a planet. Every title is a bright dot, and every type of anime is its own continent. Looking through what you've watched should feel like exploring a place, not reading a spreadsheet.
+Your list of shows and movies, turned into a planet. Every title is a bright dot, and every type is its own continent. Looking through what you've watched should feel like exploring a place, not reading a spreadsheet.
 
 ## Why it exists
 

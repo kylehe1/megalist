@@ -98,7 +98,7 @@ export default function PlanetScreen({
         </>
       )}
       <label className={shared ? 'visually-hidden' : 'panel-label'} htmlFor="search">{isNew ? 'Build your planet.' : 'What are you looking for?'}</label>
-      {isNew && <p className="intro">Every anime you add becomes a point of light.</p>}
+      {isNew && <p className="intro">Every title you add becomes a point of light.</p>}
       <div className="search">
         <input
           id="search"

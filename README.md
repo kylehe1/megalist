@@ -1,31 +1,31 @@
 # mega list
 
-mega list is a website that keeps track of the anime you've watched, the ones you're watching now, and the ones you want to watch next.
+mega list is a website that keeps track of the shows and movies you've watched, the ones you're watching now, and the ones you want to watch next.
 
-Instead of a plain list, it opens on a slowly turning planet made of dots. Every bright dot is an anime.
+Instead of a plain list, it opens on a slowly turning planet made of dots. Every bright dot is a title on your list.
 
 ## The planet
 
-- **Each continent is a type of anime:** shonen (action and adventure), romance, story or movies. Each has its own color, and grows as you add more anime to it.
-- **Press a continent's name** to light up only that continent and list only its anime. Press it again to see everything.
-- **The ring around the planet** holds anime that haven't come out yet.
-- **Drag the planet** to spin it, and click a bright dot to see which anime it is. That also opens its details, where you can change whether you're watching it, plan to, or have finished it.
-- **Press the ?** above the list to see what each kind of dot means, or **the dice** to get a random pick from the anime you've planned.
+- **Each continent is a type of title:** shonen (action and adventure), romance, story or movies. Each has its own color, and grows as you add more to it.
+- **Press a continent's name** to light up only that continent and list only its titles. Press it again to see everything.
+- **The ring around the planet** holds titles that haven't come out yet.
+- **Drag the planet** to spin it, and click a bright dot to see which title it is. That also opens its details, where you can change whether you're watching it, plan to, or have finished it.
+- **Press the ?** above the list to see what each kind of dot means, or **the dice** to get a random pick from the titles you've planned.
 - **Search for a title** and the planet turns to show you where it is. If it isn't there yet, pick a continent and watch it land.
 - **Press the star next to a title** to make it a favorite. It becomes a bigger, glowing star on the planet. Press it again to undo. The star button under the search box shows only your favorites, joined into your own constellation.
 - **Press finished, then "Only with more to come"**, to see the shows you've finished that are still going.
-- **Type a change in your own words**, such as "I'm watching blue box right now", "blue box is finished" or "move blue box to story". It makes the change for you, and you can undo it. If it isn't sure which anime you mean, it asks first. This works for one anime at a time, once it's on your list.
+- **Type a change in your own words**, such as "I'm watching blue box right now", "blue box is finished" or "move blue box to story". It makes the change for you, and you can undo it. If it isn't sure which title you mean, it asks first. This works for one title at a time, once it's on your list.
 
 ## Series and their constellations
 
-If an anime has several seasons or a movie, you can keep track of each one.
+If a show has several seasons or a movie, you can keep track of each one.
 
-- **Click an anime and press Add seasons** to begin with its first season. You can also add seasons and movies in your library.
-- **Press Explore series** to look closer. Each season becomes a star, joined in the order you watch them, and movies branch off the season they follow. Every anime gets its own shape, which stays the same as you add to it.
+- **Click a title and press Add seasons** to begin with its first season. You can also add seasons and movies in your library.
+- **Press Explore series** to look closer. Each season becomes a star, joined in the order you watch them, and movies branch off the season they follow. Every title gets its own shape, which stays the same as you add to it.
 - **The stars show where you are.** Finished ones shine, the one you're watching pulses, planned ones are hollow, and ones that aren't out yet have a dotted edge. Click a star to change it.
 - **Press Back to planet** to return to where you were.
 
-Your planet still shows one dot for each anime, however many seasons it has.
+Your planet still shows one dot for each title, however many seasons it has.
 
 ## The list
 
